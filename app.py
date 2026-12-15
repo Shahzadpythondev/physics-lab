@@ -122,6 +122,16 @@ search = st.text_input("Search Topic", placeholder="🔍 Search... e.g. Pendulum
 
 if "selected_package" not in st.session_state:
     st.session_state["selected_package"] = None
+if "go_to" not in st.session_state:
+    st.session_state["go_to"] = None
+if "target_class" not in st.session_state:
+    st.session_state["target_class"] = None
+if "target_topic" not in st.session_state:
+    st.session_state["target_topic"] = None
+
+# --- CARD CLICK FIX: Agar card dabaya hai to menu ko Simulations pe le jao ---
+if st.session_state.get("go_to") == "sim":
+    menu = "🧪 Physics Simulations"
 
 # --- DASHBOARD ---
 if menu == "🏠 Dashboard":
@@ -144,19 +154,19 @@ if menu == "🏠 Dashboard":
     with r1c1:
         st.markdown("""<div class="learn-card"><div class="learn-icon">🚀</div><span class="learn-tag-free">Class 11 • FREE</span><h3>Projectile</h3><p>Range, Max Height and Time of Flight with live simulation.</p></div>""", unsafe_allow_html=True)
         if st.button("Explore Projectile →", key="c1"):
-            st.session_state["go_to"] = "sim"; st.rerun()
+            st.session_state["go_to"] = "sim"; st.session_state["target_class"] = "Class 11"; st.session_state["target_topic"] = 0; st.rerun()
     with r1c2:
         st.markdown("""<div class="learn-card"><div class="learn-icon">⚖️</div><span class="learn-tag-free">Class 9 • FREE</span><h3>Speed, Velocity and Acceleration</h3><p>Speed, Velocity and Acceleration with V-T Graph.</p></div>""", unsafe_allow_html=True)
         if st.button("Explore Speed →", key="c2"):
-            st.session_state["go_to"] = "sim"; st.rerun()
+            st.session_state["go_to"] = "sim"; st.session_state["target_class"] = "Class 9"; st.session_state["target_topic"] = 0; st.rerun()
     with r1c3:
         st.markdown("""<div class="learn-card"><div class="learn-icon">🕰️</div><span class="learn-tag-free">Class 10 • FREE</span><h3>Simple Pendulum</h3><p>Time Period depends on Length, not Mass.</p></div>""", unsafe_allow_html=True)
         if st.button("Explore Pendulum →", key="c3"):
-            st.session_state["go_to"] = "sim"; st.rerun()
+            st.session_state["go_to"] = "sim"; st.session_state["target_class"] = "Class 10"; st.session_state["target_topic"] = 0; st.rerun()
     with r1c4:
         st.markdown("""<div class="learn-card"><div class="learn-icon">⚡</div><span class="learn-tag-free">Class 12 • FREE</span><h3>Coulomb's Law</h3><p>Same charges repel, Opposite charges attract.</p></div>""", unsafe_allow_html=True)
         if st.button("Explore Coulomb →", key="c4"):
-            st.session_state["go_to"] = "sim"; st.rerun()
+            st.session_state["go_to"] = "sim"; st.session_state["target_class"] = "Class 12"; st.session_state["target_topic"] = 0; st.rerun()
 
     # PAID - SIRF CLASS KA NAAM, TOPIC KA NAAM NAHI
     st.subheader("Paid Packages - Apni Class Ka Package Lo")
@@ -186,9 +196,16 @@ if menu == "🏠 Dashboard":
 elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim":
     st.subheader("Physics Simulations - Workspace")
     st.write("Select Class and Topic.")
-    my_class = st.selectbox("Select Class", ["Class 9", "Class 10", "Class 11", "Class 12"])
+    # Card se aayi hui Class ko pehle se select karo
+    _classes = ["Class 9", "Class 10", "Class 11", "Class 12"]
+    _default_class_idx = _classes.index(st.session_state["target_class"]) if st.session_state.get("target_class") in _classes else 0
+    my_class = st.selectbox("Select Class", _classes, index=_default_class_idx)
+    # Agar user ne Class badli hai to target_topic ko ignore karo, warna card wala topic kholo
+    _target_topic_idx = st.session_state.get("target_topic") if st.session_state.get("target_class") == my_class else 0
+    if _target_topic_idx is None:
+        _target_topic_idx = 0
     if my_class == "Class 11":
-        topic = st.selectbox("Select Topic", ["Projectile (FREE)", "Vectors (PAID - Class 11 Package 700 Rs)"])
+        topic = st.selectbox("Select Topic", ["Projectile (FREE)", "Vectors (PAID - Class 11 Package 700 Rs)"], index=_target_topic_idx)
         if topic == "Projectile (FREE)":
             from topics.class11.projectile import show; show()
         else:
@@ -196,7 +213,7 @@ elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim
             if st.button("Buy Class 11 - 700 Rs", key="sim_buy11"): st.session_state["selected_package"] = "Class 11"; st.rerun()
             if st.session_state["selected_package"] == "Class 11": show_buy_box("Class 11")
     elif my_class == "Class 9":
-        topic = st.selectbox("Select Topic", ["Speed, Velocity and Acceleration (FREE)", "Forces (PAID - Class 9 Package 550 Rs)"])
+        topic = st.selectbox("Select Topic", ["Speed, Velocity and Acceleration (FREE)", "Forces (PAID - Class 9 Package 550 Rs)"], index=_target_topic_idx)
         if topic == "Speed, Velocity and Acceleration (FREE)":
             from topics.class9.speed_velocity_acceleration import show; show()
         else:
@@ -204,7 +221,7 @@ elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim
             if st.button("Buy Class 9 - 550 Rs", key="sim_buy9"): st.session_state["selected_package"] = "Class 9"; st.rerun()
             if st.session_state["selected_package"] == "Class 9": show_buy_box("Class 9")
     elif my_class == "Class 10":
-        topic = st.selectbox("Select Topic", ["Simple Pendulum (FREE)", "Mass Attached to Spring (PAID - Class 10 Package 600 Rs)"])
+        topic = st.selectbox("Select Topic", ["Simple Pendulum (FREE)", "Mass Attached to Spring (PAID - Class 10 Package 600 Rs)"], index=_target_topic_idx)
         if topic == "Simple Pendulum (FREE)":
             from topics.class10.simple_pendulum import show; show()
         else:
@@ -212,13 +229,16 @@ elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim
             if st.button("Buy Class 10 - 600 Rs", key="sim_buy10"): st.session_state["selected_package"] = "Class 10"; st.rerun()
             if st.session_state["selected_package"] == "Class 10": show_buy_box("Class 10")
     elif my_class == "Class 12":
-        topic = st.selectbox("Select Topic", ["Coulomb's Law (FREE)", "Electric Field (PAID - Class 12 Package 800 Rs)"])
+        topic = st.selectbox("Select Topic", ["Coulomb's Law (FREE)", "Electric Field (PAID - Class 12 Package 800 Rs)"], index=_target_topic_idx)
         if topic == "Coulomb's Law (FREE)":
             from topics.class12.coulombslaw import show; show()
         else:
             st.warning("This Topic is in Class 12 Package. Price: 800 Rs. WhatsApp pe rabta karein.")
             if st.button("Buy Class 12 - 800 Rs", key="sim_buy12"): st.session_state["selected_package"] = "Class 12"; st.rerun()
             if st.session_state["selected_package"] == "Class 12": show_buy_box("Class 12")
+    st.markdown("---")
+    if st.button("⬅ Back to Dashboard", key="back_dashboard"):
+        st.session_state["go_to"] = None; st.session_state["target_class"] = None; st.session_state["target_topic"] = None; st.rerun()
 
 # --- PACKAGES ---
 elif menu == "💰 Packages & Pricing":
