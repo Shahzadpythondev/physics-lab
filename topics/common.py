@@ -29,23 +29,73 @@ def show_graph(x, y, max_h, max_r):
     st.pyplot(fig, use_container_width=True)
 
 def show_animation(x, y, max_h, max_r):
-    if st.button("▶ Play Animation"):
-        plot_area = st.empty()
-        for i in range(0, 100, 5):
-            fig2, ax2 = plt.subplots(figsize=(6, 2.8))
-            ax2.plot(x, y, color="#E0E0E0", linewidth=2)
-            ax2.scatter([x[i]], [y[i]], color="#FF6B00", s=200, zorder=5)
-            ax2.set_xlabel("Distance (m)")
-            ax2.set_ylabel("Height (m)")
-            ax2.set_title(f"Ball in Air - {x[i]:.1f} m")
-            ax2.set_xlim(0, max(max_r*1.1, 5))
-            ax2.set_ylim(0, max(max_h*1.3, 5))
-            ax2.grid(True, alpha=0.3)
-            plot_area.pyplot(fig2, use_container_width=True)
-            plt.close(fig2)
-            time.sleep(0.05)
-        st.success("Animation Finished!")
+    # --- Button Colors Fix ---
+    st.markdown("""
+    <style>
+    div[data-testid="stHorizontalBlock"] div[data-testid="column"]:nth-child(1) button {
+        background-color: #2563EB !important; color: white !important; font-weight: bold !important;
+    }
+    div[data-testid="stHorizontalBlock"] div[data-testid="column"]:nth-child(2) button {
+        background-color: #DC2626 !important; color: white !important; font-weight: bold !important;
+    }
+    div[data-testid="stHorizontalBlock"] div[data-testid="column"]:nth-child(3) button {
+        background-color: #E5E7EB !important; color: black !important; font-weight: bold !important; border: 1px solid #9CA3AF !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
 
+    if "playing" not in st.session_state:
+        st.session_state.playing = False
+    if "frame" not in st.session_state:
+        st.session_state.frame = 0
+
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        if st.button("▶ PLAY", key="play_anim"):
+            st.session_state.playing = True
+    with c2:
+        if st.button("⏹ STOP", key="stop_anim"):
+            st.session_state.playing = False
+    with c3:
+        if st.button("↻ RESET", key="reset_anim"):
+            st.session_state.playing = False
+            st.session_state.frame = 0
+
+    plot_area = st.empty()
+
+    if not st.session_state.playing:
+        fig2, ax2 = plt.subplots(figsize=(6, 2.8))
+        ax2.plot(x, y, color="#E0E0E0", linewidth=2)
+        ax2.scatter([x[0]], [y[0]], color="#FF6B00", s=200, zorder=5)
+        ax2.set_xlabel("Distance (m)")
+        ax2.set_ylabel("Height (m)")
+        ax2.set_title(f"Ball in Air - {x[0]:.1f} m")
+        ax2.set_xlim(0, max(max_r*1.1, 5))
+        ax2.set_ylim(0, max(max_h*1.3, 5))
+        ax2.grid(True, alpha=0.3)
+        plot_area.pyplot(fig2, use_container_width=True)
+        plt.close(fig2)
+        return
+
+    # --- AUTO LOOP - Jab tak STOP na dabao ---
+    while st.session_state.playing:
+        i = st.session_state.frame % len(x)
+        fig2, ax2 = plt.subplots(figsize=(6, 2.8))
+        ax2.plot(x, y, color="#E0E0E0", linewidth=2)
+        ax2.scatter([x[i]], [y[i]], color="#FF6B00", s=200, zorder=5)
+        ax2.set_xlabel("Distance (m)")
+        ax2.set_ylabel("Height (m)")
+        ax2.set_title(f"Ball in Air - {x[i]:.1f} m")
+        ax2.set_xlim(0, max(max_r*1.1, 5))
+        ax2.set_ylim(0, max(max_h*1.3, 5))
+        ax2.grid(True, alpha=0.3)
+        plot_area.pyplot(fig2, use_container_width=True)
+        plt.close(fig2)
+        st.session_state.frame += 2
+        time.sleep(0.05)
+        if st.session_state.frame >= len(x):
+            st.session_state.frame = 0
+            time.sleep(0.3)
 def show_mcqs(mcqs):
     st.markdown("---")
     st.subheader("5. MCQs - Test Yourself (3 MCQs)")
