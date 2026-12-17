@@ -10,7 +10,7 @@ def show():
     <div style="background:linear-gradient(135deg,#0A2540,#2563EB); padding:22px; border-radius:16px; color:white;">
         <div style="font-size:13px; opacity:0.8;">CLASS 11 • PHYSICS • CHAPTER 4</div>
         <h1 style="margin:4px 0 4px 0; color:white; font-size:32px;">⚡ Work & Energy</h1>
-        <p style="margin:0; opacity:0.9; font-size:15px;">Kaam kab hota hai? Energy kahan se aati hai? Aaj concept pakka kar lo.</p>
+        <p style="margin:0;color:white ! important; opacity:1; font-size:15px;font-weight:500;">Kaam kab hota hai? Energy kahan se aati hai? Aaj concept pakka kar lo.</p>
     </div>
     """, unsafe_allow_html=True)
 
