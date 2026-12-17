@@ -2,6 +2,18 @@ import streamlit as st
 import urllib.parse
 
 st.set_page_config(page_title="Physics Lab - By Sir Shahzad", layout="wide", initial_sidebar_state="expanded")
+st.markdown("""
+<style>
+div[data-testid="stButton"] > button {
+    background-color: #0A2540 !important;
+    color: white !important;
+    font-weight: bold !important;
+}
+div[data-testid="stButton"] > button p {
+    color: white !important;
+}
+</style>
+""", unsafe_allow_html=True)
 
 # --- BUY SETUP - SIRF YAHAN NUMBER DALO ---
 WHATSAPP_NUMBER = "923471885780"
