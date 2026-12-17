@@ -6,11 +6,11 @@ import math
 
 def show():
     # ---------- VIP HEADER ----------
-        st.markdown("""
+    st.markdown("""
     <div style="background:linear-gradient(135deg,#0A2540,#2563EB); padding:22px; border-radius:16px;">
         <div style="font-size:13px; color:#DCE6FF;">CLASS 11 • PHYSICS • CHAPTER 3</div>
         <div style="font-size:32px; font-weight:800; color:#FFFFFF; margin:4px 0;">🚀 Projectile Motion</div>
-        <div style="display:inline-block; background:#FFFFFF;color #0A2540;font_size:14px;font-weight:600;padding:7px 12px;border-radius:20px;margin-top:8px;">Ball phenko to wo seedha kyun nahi jata? Gol raasta kyun banata hai? Aaj pakka kar lo.</div>
+        <div style="display:inline-block; background:#FFFFFF; color:#0A2540; font-size:14px; font-weight:600; padding:7px 12px; border-radius:20px; margin-top:8px;">Ball phenko to wo seedha kyun nahi jata? Gol raasta kyun banata hai? Aaj pakka kar lo.</div>
     </div>
     """, unsafe_allow_html=True)
 
