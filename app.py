@@ -217,7 +217,7 @@ elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim
     if _target_topic_idx is None:
         _target_topic_idx = 0
     if my_class == "Class 11":
-        topic = st.selectbox("Select Topic", ["Projectile (FREE)", "Vectors (PAID - Class 11 Package 700 Rs)"], index=_target_topic_idx)
+        topic = st.selectbox("Select Topic", ["Projectile (FREE)", "Vectors (PAID - Class 11 Package 700 Rs)","Work & Energy (PAID - Class 11 Package 700 Rs)"], index=_target_topic_idx)
         if topic == "Projectile (FREE)":
             from topics.class11.projectile import show; show()
         else:
