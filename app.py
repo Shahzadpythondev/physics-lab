@@ -1,26 +1,27 @@
 import streamlit as st
 import urllib.parse
 # ===== TOPICS - SIRF YAHAN SE ADD KARO, BAAKI KHUD HO JAYEGA =====
+# ===== TOPICS - SIRF YAHAN SE ADD KARO, BAAKI KHUD HO JAYEGA =====
 TOPICS = {
     "Class 9": [
         "Speed, Velocity and Acceleration (FREE)",
-        "Forces (PAID - Class 9 Package 550 Rs)",
-        "Friction (PAID - Class 9 Package 550 Rs)",
+        "Forces (🔒 PAID)",
+        "Friction (🔒 PAID)",
     ],
     "Class 10": [
         "Simple Pendulum (FREE)",
-        "Mass Attached to Spring (PAID - Class 10 Package 600 Rs)",
-        "Reflection of Light (PAID - Class 10 Package 600 Rs)",
+        "Mass Attached to Spring (🔒 PAID)",
+        "Reflection of Light (🔒 PAID)",
     ],
     "Class 11": [
         "Projectile (FREE)",
-        "Vectors (PAID - Class 11 Package 700 Rs)",
-        "Work & Energy (PAID - Class 11 Package 700 Rs)",
+        "Vectors (🔒 PAID)",
+        "Work & Energy (🔒 PAID)",
     ],
     "Class 12": [
         "Coulomb's Law (FREE)",
-        "Electric Field (PAID - Class 12 Package 800 Rs)",
-        "Current & Circuits (PAID - Class 12 Package 800 Rs)",
+        "Electric Field (🔒 PAID)",
+        "Current & Circuits (🔒 PAID)",
     ],
 }
 # ===== TOPICS KHATAM =====
@@ -180,10 +181,10 @@ if menu == "🏠 Dashboard":
     """, unsafe_allow_html=True)
     st.write("")
     s1, s2, s3, s4 = st.columns(4)
-    with s1: st.metric("Total Simulations", "8")
-    with s2: st.metric("Physics Topics", "8")
-    with s3: st.metric("Numerical Solvers", "8")
-    with s4: st.metric("Interactive Experiments", "8")
+    with s1: st.markdown("""<div style="background:linear-gradient(135deg,#DBEAFE,#EFF6FF);border:1px solid #BFDBFE;border-radius:14px;padding:18px;text-align:center;"><div style="font-size:32px;">👀</div><h3 style="color:#1E40AF;margin:8px 0 4px 0;">Visual Learning</h3><p style="color:#475569;font-size:14px;margin:0;">Har Topic Animation Aur Graph Se</p></div>""", unsafe_allow_html=True)
+    with s2: st.markdown("""<div style="background:linear-gradient(135deg,#DCFCE7,#F0FDF4);border:1px solid #BBF7D0;border-radius:14px;padding:18px;text-align:center;"><div style="font-size:32px;">🎛️</div><h3 style="color:#166534;margin:8px 0 4px 0;">Slider + Graph</h3><p style="color:#475569;font-size:14px;margin:0;">Khud Values Badal Ke Seekho</p></div>""", unsafe_allow_html=True)
+    with s3: st.markdown("""<div style="background:linear-gradient(135deg,#FEF3C7,#FFFBEB);border:1px solid #FDE68A;border-radius:14px;padding:18px;text-align:center;"><div style="font-size:32px;">📝</div><h3 style="color:#92400E;margin:8px 0 4px 0;">Step-by-Step Numerical</h3><p style="color:#475569;font-size:14px;margin:0;">Har Numerical Aasan Tareeqe Se</p></div>""", unsafe_allow_html=True)
+    with s4: st.markdown("""<div style="background:linear-gradient(135deg,#EDE9FE,#F5F3FF);border:1px solid #DDD6FE;border-radius:14px;padding:18px;text-align:center;"><div style="font-size:32px;">🚀</div><h3 style="color:#5B21B6;margin:8px 0 4px 0;">Lifetime Updates</h3><p style="color:#475569;font-size:14px;margin:0;">Naye Topics Free Me Milte Rahenge</p></div>""", unsafe_allow_html=True)
 
     st.subheader("Free Topics - Try Now")
     r1c1, r1c2, r1c3, r1c4 = st.columns(4)
