@@ -1,5 +1,29 @@
 import streamlit as st
 import urllib.parse
+# ===== TOPICS - SIRF YAHAN SE ADD KARO, BAAKI KHUD HO JAYEGA =====
+TOPICS = {
+    "Class 9": [
+        "Speed, Velocity and Acceleration (FREE)",
+        "Forces (PAID - Class 9 Package 550 Rs)",
+        "Friction (PAID - Class 9 Package 550 Rs)",
+    ],
+    "Class 10": [
+        "Simple Pendulum (FREE)",
+        "Mass Attached to Spring (PAID - Class 10 Package 600 Rs)",
+        "Reflection of Light (PAID - Class 10 Package 600 Rs)",
+    ],
+    "Class 11": [
+        "Projectile (FREE)",
+        "Vectors (PAID - Class 11 Package 700 Rs)",
+        "Work & Energy (PAID - Class 11 Package 700 Rs)",
+    ],
+    "Class 12": [
+        "Coulomb's Law (FREE)",
+        "Electric Field (PAID - Class 12 Package 800 Rs)",
+        "Current & Circuits (PAID - Class 12 Package 800 Rs)",
+    ],
+}
+# ===== TOPICS KHATAM =====
 
 st.set_page_config(page_title="Physics Lab - By Sir Shahzad", layout="wide", initial_sidebar_state="expanded")
 st.markdown("""
@@ -217,7 +241,7 @@ elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim
     if _target_topic_idx is None:
         _target_topic_idx = 0
     if my_class == "Class 11":
-        topic = st.selectbox("Select Topic", ["Projectile (FREE)", "Vectors (PAID - Class 11 Package 700 Rs)","Work & Energy (PAID - Class 11 Package 700 Rs)"], index=_target_topic_idx)
+        topic = st.selectbox("Select Topic", TOPICS["Class 11"], index=_target_topic_idx)
         if topic == "Projectile (FREE)":
             from topics.class11.projectile import show; show()
         else:
@@ -225,7 +249,7 @@ elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim
             if st.button("Buy Class 11 - 700 Rs", key="sim_buy11"): st.session_state["selected_package"] = "Class 11"; st.rerun()
             if st.session_state["selected_package"] == "Class 11": show_buy_box("Class 11")
     elif my_class == "Class 9":
-        topic = st.selectbox("Select Topic", ["Speed, Velocity and Acceleration (FREE)", "Forces (PAID - Class 9 Package 550 Rs)", "Friction (PAID - Class 9 Package 550 Rs)"], index=_target_topic_idx)
+        topic = st.selectbox("Select Topic", TOPICS["Class 9"], index=_target_topic_idx)
         if topic == "Speed, Velocity and Acceleration (FREE)":
             from topics.class9.speed_velocity_acceleration import show; show()
         else:
@@ -233,7 +257,7 @@ elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim
             if st.button("Buy Class 9 - 550 Rs", key="sim_buy9"): st.session_state["selected_package"] = "Class 9"; st.rerun()
             if st.session_state["selected_package"] == "Class 9": show_buy_box("Class 9")
     elif my_class == "Class 10":
-        topic = st.selectbox("Select Topic", ["Simple Pendulum (FREE)", "Mass Attached to Spring (PAID - Class 10 Package 600 Rs)", "Reflection of Light (PAID - Class 10 Package 600 Rs)"], index=_target_topic_idx)
+        topic = st.selectbox("Select Topic", TOPICS["Class 10"], index=_target_topic_idx)
         if topic == "Simple Pendulum (FREE)":
             from topics.class10.simple_pendulum import show; show()
         else:
@@ -241,7 +265,7 @@ elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim
             if st.button("Buy Class 10 - 600 Rs", key="sim_buy10"): st.session_state["selected_package"] = "Class 10"; st.rerun()
             if st.session_state["selected_package"] == "Class 10": show_buy_box("Class 10")
     elif my_class == "Class 12":
-        topic = st.selectbox("Select Topic", ["Coulomb's Law (FREE)", "Electric Field (PAID - Class 12 Package 800 Rs)", "Current & Circuits (PAID - Class 12 Package 800 Rs)"], index=_target_topic_idx)
+        topic = st.selectbox("Select Topic", TOPICS["Class 12"], index=_target_topic_idx)
         if topic == "Coulomb's Law (FREE)":
             from topics.class12.coulombslaw import show; show()
         else:
