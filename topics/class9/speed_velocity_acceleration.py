@@ -1,143 +1,138 @@
 import streamlit as st
 import numpy as np
 import matplotlib.pyplot as plt
-from topics.common import show_header, show_mcqs
+import streamlit.components.v1 as components
+import math
 
 def show():
-    show_header("Speed, Velocity and Acceleration", "Class 9")
-    st.write("Punjab Textbook All-Boards")
-    st.markdown("---")
+    # ---------- VIP HEADER - CHAPTER NAHI LIKHA ----------
+    st.markdown("""
+    <div style="background:linear-gradient(135deg,#0A2540,#2563EB); padding:22px; border-radius:16px;">
+        <div style="font-size:13px; color:#DCE6FF;">CLASS 9 • PHYSICS</div>
+        <div style="font-size:32px; font-weight:800; color:#FFFFFF; margin:4px 0;">⚖️ Speed, Velocity & Acceleration</div>
+        <div style="display:inline-block; background:#FFFFFF; color:#0A2540; font-size:14px; font-weight:600; padding:7px 12px; border-radius:20px; margin-top:8px;">Tez kitna? Kidhar? Aur tez raftaar barh rahi hai ya kam? Aaj pakka kar lo.</div>
+    </div>
+    """, unsafe_allow_html=True)
 
-    # ---------- PART 1: SPEED ----------
-    st.subheader("1. Speed")
-    st.write("**What is Speed?** Speed tells how fast a body moves. It has only size, no direction.")
-    st.write("**It is a Scalar Quantity.**")
-    st.code("Speed = Distance / Time   OR   v = S / t")
-    st.write("Unit: m/s")
+    # ---------- 1. CONCEPT ----------
+    st.subheader("1. Concept - Pehle Ye Samjho")
+    st.info("**Seedha Matlab:** **Speed** sirf batati hai kitni tez ho - jaise 60 km/h. **Velocity** batati hai kitni tez + kidhar - jaise 60 km/h Lahore ki taraf. **Acceleration** batati hai raftaar kitni jaldi barh ya kam ho rahi hai.")
 
-    speed = st.slider("Speed (m/s) - Move to see Distance", 0, 20, 10)
-    time_s = st.slider("Time for Speed (s)", 0, 20, 5)
-
-    if time_s > 0 and speed > 0:
-        dist = speed * time_s
-        st.success(f"If Speed is {speed} m/s for {time_s} s, Distance = {dist} m")
-        st.write("**Graph for Speed - Distance vs Time**")
-        t_vals = np.linspace(0, time_s, 50)
-        d_vals = speed * t_vals
-        fig1, ax1 = plt.subplots(figsize=(6, 2.8))
-        ax1.plot(t_vals, d_vals, color="#FF6B00", linewidth=3)
-        ax1.set_xlabel("Time (s)")
-        ax1.set_ylabel("Distance (m)")
-        ax1.set_title("Speed Graph - Distance Increases with Time", color="#0A2540", weight="bold", fontsize=11)
-        ax1.grid(True, alpha=0.3)
-        ax1.set_xlim(0, max(time_s, 5))
-        ax1.set_ylim(0, max(dist*1.2, 5))
-        fig1.tight_layout()
-        st.pyplot(fig1, use_container_width=True)
-
-    st.markdown("---")
-
-    # ---------- PART 2: VELOCITY - NO SLIDER ----------
-    st.subheader("2. Velocity")
-    st.write("**What is Velocity?** Velocity tells how fast AND in which direction body moves.")
-    st.write("**It is a Vector Quantity.**")
-    st.code("Velocity = Displacement / Time   OR   v = d / t")
-    st.write("Unit: m/s, Direction must be written.")
-    st.info("Example: If a car goes 50 m Towards East in 5 s, then Velocity = 50 / 5 = 10 m/s Towards East.")
-    st.write("Speed has no direction. Velocity has direction. This is the only difference.")
-
-    st.markdown("---")
-
-    # ---------- PART 3: ACCELERATION - V-T GRAPH ----------
-    st.subheader("3. Acceleration")
-    st.write("**What is Acceleration?** When Velocity changes, it is called Acceleration.")
-    st.write("**It is a Vector Quantity.**")
-    st.code("Acceleration = Change in Velocity / Time   OR   a = (vf - vi) / t")
-    st.write("Unit: m/s2")
-
-    c1, c2 = st.columns(2)
+    c1, c2, c3 = st.columns(3)
     with c1:
-        vi = st.slider("Initial Velocity vi (m/s)", 0, 30, 5)
+        st.markdown("**🏃 1. Speed**\n\nKitni tez ho? Disha nahi.\n\n`Speed = Distance / Time`")
     with c2:
-        vf = st.slider("Final Velocity vf (m/s)", 0, 50, 15)
-    t_a = st.slider("Time for Acceleration (s)", 1, 20, 5)
+        st.markdown("**🧭 2. Velocity**\n\nKitni tez + Kidhar?\n\n`Velocity = Displacement / Time`")
+    with c3:
+        st.markdown("**🚀 3. Acceleration**\n\nRaftaar kitni jaldi badli?\n\n`a = (v - u) / t`")
 
-    acc = (vf - vi) / t_a
+    st.success("**Yaad Rakhne Wala Rule:**\n- Speed me **sirf kitna**, Velocity me **kitna + kidhar**\n- Gaari tez ho to **+ Acceleration**, brake lage to **- Acceleration (Retardation)**\n- **u** = Shuru wali raftaar, **v** = Aakhri raftaar, **t** = Time")
 
-    # --- Positive vs Negative Explanation ---
-    if vf > vi:
-        st.success(f"Acceleration = {acc:.1f} m/s2 - POSITIVE Acceleration. Line goes UP. Velocity is INCREASING. Car is getting FASTER.")
-    elif vf < vi:
-        st.warning(f"Acceleration = {acc:.1f} m/s2 - NEGATIVE Acceleration. Line goes DOWN. Velocity is DECREASING. Car is getting SLOWER. This is also called Retardation / Deceleration.")
-    else:
-        st.info(f"Acceleration = 0 m/s2 - NO Acceleration. Line is FLAT. Velocity is CONSTANT. Car is moving with same speed.")
+    # ---------- 2 + 3. SLIDER AUR GRAPH SATH SATH ----------
+    st.subheader("2. Slider + Graph - Sath Sath Dekho")
+    st.caption("Bain taraf slider hilao, dain taraf graph sath hi badlega.")
 
-    # V-T Graph for Acceleration
-    st.write("**Graph for Acceleration - Velocity vs Time (V-T Graph)**")
-    st.write("In this graph, Slope = Acceleration.")
-    st.write("**If Line goes UP = Positive Acceleration. If Line goes DOWN = Negative Acceleration (Retardation). If Line is FLAT = Zero Acceleration.**")
-    t_vals2 = np.linspace(0, t_a, 50)
-    v_vals2 = vi + acc * t_vals2
-    fig2, ax2 = plt.subplots(figsize=(6, 2.8))
-    ax2.plot(t_vals2, v_vals2, color="#0A2540", linewidth=3, label=f"Acceleration = {acc:.1f} m/s2")
-    ax2.fill_between(t_vals2, v_vals2, color="#FF6B00", alpha=0.1)
-    ax2.scatter([0], [vi], color="#0A2540", s=60, zorder=5)
-    ax2.scatter([t_a], [vf], color="#FF6B00", s=60, zorder=5)
-    ax2.set_xlabel("Time (s)")
-    ax2.set_ylabel("Velocity (m/s)")
-    ax2.set_title("V-T Graph - Slope is Acceleration", color="#0A2540", weight="bold", fontsize=11)
-    ax2.legend()
-    ax2.grid(True, alpha=0.3)
-    ax2.set_xlim(0, max(t_a, 5))
-    ax2.set_ylim(0, max(max(vi, vf)*1.2, 10))
-    fig2.tight_layout()
-    st.pyplot(fig2, use_container_width=True)
+    left, right = st.columns([1, 1])
+    with left:
+        distance = st.slider("Distance - Kitni Door Gaye? (m)", 0, 500, 100)
+        time = st.slider("Time - Kitni Dair Lagi? (sec)", 1, 60, 10)
+        u = st.slider("Shuru Wali Raftaar (u) (m/s)", 0, 50, 0)
+        v_final = st.slider("Aakhri Raftaar (v) (m/s)", 0, 50, 20)
+        speed = distance / time if time > 0 else 0
+        accel = (v_final - u) / time if time > 0 else 0
+        m1, m2 = st.columns(2)
+        m1.metric("Speed", f"{speed:.1f} m/s")
+        m2.metric("Velocity", f"{speed:.1f} m/s")
+        m3, m4 = st.columns(2)
+        m3.metric("Acceleration (a)", f"{accel:.1f} m/s²")
+        m4.metric("Time (t)", f"{time} sec")
+        if accel > 0:
+            st.success(f"Acceleration +{accel:.1f} hai - Gaari tez ho rahi hai!")
+        elif accel < 0:
+            st.warning(f"Acceleration {accel:.1f} hai - Brake lag raha hai, gaari slow ho rahi hai!")
+        else:
+            st.info("Acceleration 0 hai - Raftaar ek jesi hai, na tez na slow.")
+
+    with right:
+        st.caption("Seedhi line upar jaye = Tez ho raha hai, Neeche jaye = Slow ho raha hai")
+        t_vals = np.linspace(0, time, 100)
+        v_vals = u + (v_final - u) * (t_vals / time if time > 0 else 0)
+        fig, ax = plt.subplots(figsize=(4.5, 3.2))
+        ax.plot(t_vals, v_vals, color="#2563EB", linewidth=3)
+        ax.fill_between(t_vals, v_vals, color="#2563EB", alpha=0.08)
+        ax.set_xlabel("Time (sec)")
+        ax.set_ylabel("Velocity (m/s)")
+        ax.set_title("Velocity - Time Graph", color="#0A2540", weight="bold", fontsize=12)
+        ax.grid(True, alpha=0.3)
+        ax.set_xlim(0, max(time, 5))
+        ax.set_ylim(0, max(v_final, u, 10) * 1.2)
+        fig.tight_layout()
+        st.pyplot(fig, use_container_width=True)
+
+    # ---------- 4. ANIMATION ----------
+    st.subheader("3. Animation - Gaari Chalao")
+    st.caption("PLAY dabao. Gaari chalegi, speedometer me raftaar nazar ayegi.")
+    anim_html = f"""
+    <div style="text-align:center; font-family:sans-serif;">
+      <div style="position:relative; width:100%; max-width:440px; height:180px; background:linear-gradient(#DBEAFE,#F3F4F6); border-radius:12px; margin:auto; overflow:hidden; border:1px solid #ddd;">
+        <div style="position:absolute; bottom:30px; left:0; right:0; height:3px; background:#0A2540;"></div>
+        <div style="position:absolute; bottom:28px; left:0; right:0; height:8px; background:repeating-linear-gradient(90deg,#F59E0B 0 20px, transparent 20px 40px);"></div>
+        <div id="car" style="position:absolute; bottom:38px; left:10px; font-size:38px; transition:left 0.1s;">🚗</div>
+        <div style="position:absolute; top:8px; left:0; right:0; font-weight:bold; font-size:12px;">Speed {speed:.1f} m/s • Acceleration {accel:.1f} m/s²</div>
+        <div id="flag" style="position:absolute; bottom:38px; right:10px; font-size:28px;">🏁</div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:10px; max-width:440px; margin-left:auto; margin-right:auto;">
+        <button onclick="playCar()" style="flex:1; background:#2563EB; color:white; font-weight:bold; border:none; padding:12px; border-radius:8px;">▶ PLAY</button>
+        <button onclick="stopCar()" style="flex:1; background:#DC2626; color:white; font-weight:bold; border:none; padding:12px; border-radius:8px;">⏹ STOP</button>
+        <button onclick="resetCar()" style="flex:1; background:#F3F4F6; color:black; font-weight:bold; border:2px solid #9CA3AF; padding:12px; border-radius:8px;">↻ RESET</button>
+      </div>
+      <p id="ctxt" style="font-weight:bold;">Distance = {distance} m | Time = {time} sec</p>
+    </div>
+    <script>
+      var pos=10; var playingC=false; var timerC=null;
+      var spd = {speed}; var acc = {accel};
+      function playCar(){{ if(playingC) return; playingC=true; timerC=setInterval(function(){{ pos += 2 + Math.abs(acc)*0.5; if(pos>360){{ pos=10; }} document.getElementById("car").style.left = pos+"px"; document.getElementById("ctxt").innerText = "Gaari chal rahi hai... Speed = "+spd.toFixed(1)+" m/s"; }},50); }}
+      function stopCar(){{ playingC=false; clearInterval(timerC); document.getElementById("ctxt").innerText = "Gaari ruk gayi!"; }}
+      function resetCar(){{ stopCar(); pos=10; document.getElementById("car").style.left = "10px"; document.getElementById("ctxt").innerText = "Distance = {distance} m | Time = {time} sec"; }}
+    </script>
+    """
+    components.html(anim_html, height=300)
+
+    # ---------- 5. NUMERICAL ----------
+    st.subheader("4. Numerical - Board Wala Sawal")
+    st.markdown("**Q: Ek gaari 100 m ka faasla 10 sec me tay karti hai. Speed kitni hogi?**")
+    with st.expander("✨ Step-by-Step Hal Dekho"):
+        st.markdown("""
+        **Step 1 - Formula:** `Speed = Distance / Time`
+        **Step 2 - Values:** Distance = 100 m, Time = 10 sec
+        **Step 3 - Hal:** `Speed = 100 / 10 = 10 m/s`
+        **Answer: 10 m/s**
+        """)
+
+    # ---------- 6. MCQs ----------
+    st.subheader("5. Apna Test Do - MCQs")
+    st.caption("Jawab do, sahi / galat foran pata chalega.")
+
+    q1 = st.radio("Q1. Speed ka formula kya hai?", ["Distance / Time", "Distance × Time", "Time / Distance"], key="speed_q1")
+    if st.button("Q1 Check Karo", key="speed_b1"):
+        if q1 == "Distance / Time":
+            st.success("✅ Sahi! Speed = Distance / Time hoti hai.")
+        else:
+            st.error("❌ Galat. Sahi jawab: Distance / Time")
+
+    q2 = st.radio("Q2. Velocity aur Speed me kya farq hai?", ["Koi farq nahi", "Velocity me direction bhi hoti hai", "Speed me direction hoti hai"], key="speed_q2")
+    if st.button("Q2 Check Karo", key="speed_b2"):
+        if q2 == "Velocity me direction bhi hoti hai":
+            st.success("✅ Bilkul sahi! Velocity me direction hoti hai.")
+        else:
+            st.error("❌ Galat. Velocity me direction bhi hoti hai.")
+
+    q3 = st.radio("Q3. Gaari tez ho rahi hai to Acceleration kya hoga?", ["Zero", "Positive (+)", "Negative (-)"], key="speed_q3")
+    if st.button("Q3 Check Karo", key="speed_b3"):
+        if q3 == "Positive (+)":
+            st.success("✅ Perfect! Tez hone pe Acceleration Positive hota hai.")
+        else:
+            st.error("❌ Galat. Tez hone pe Acceleration Positive (+) hota hai.")
 
     st.markdown("---")
-
-    # ---------- SUMMARY GRAPH - FIXED ----------
-    st.subheader("4. Summary Graph - All 3 Together")
-    st.write("This one graph clears full concept. See 3 lines together.")
-
-    # FIX: Speed and Velocity ko alag alag rakha hai taake dono nazar ayen
-    # Speed = 14 m/s (Uppar wali Blue Line)
-    # Velocity = 10 m/s Towards East (Beech wali Orange Line)
-    # Acceleration = Velocity Increasing (Green Line)
-    t_sum = np.linspace(0, 10, 50)
-    speed_line = np.full_like(t_sum, 14)  # 14 pe rakha, taake Orange se alag nazar aye
-    velocity_line = np.full_like(t_sum, 10)  # 10 pe
-    accel_line = 5 + 1.5 * t_sum
-
-    fig3, ax3 = plt.subplots(figsize=(6, 2.8))
-    ax3.plot(t_sum, speed_line, color="#0A2540", linewidth=2.5, linestyle="--", label="Speed - 14 m/s Constant (No Direction)")
-    ax3.plot(t_sum, velocity_line, color="#FF6B00", linewidth=2.5, label="Velocity - 10 m/s Towards East (With Direction)")
-    ax3.plot(t_sum, accel_line, color="green", linewidth=3, label="Acceleration - Velocity Increasing")
-    ax3.set_xlabel("Time (s)")
-    ax3.set_ylabel("Velocity / Speed (m/s)")
-    ax3.set_title("Summary - Speed, Velocity and Acceleration Together", color="#0A2540", weight="bold", fontsize=11)
-    ax3.legend(fontsize=8, loc="upper left")
-    ax3.grid(True, alpha=0.3)
-    ax3.set_ylim(0, 22)
-    fig3.tight_layout()
-    st.pyplot(fig3, use_container_width=True)
-    st.info("Summary: Blue Line (Top) = Speed, Orange Line (Middle) = Velocity, Green Line (Going Up) = Acceleration.")
-
-    st.markdown("---")
-    st.subheader("5. Numerical - Step by Step")
-    st.write("**Question (Example from Book):** An eagle dives to the ground along a 300 m path with an average speed of 60 m/s. How long does it take?")
-    if st.button("See Step by Step Answer"):
-        st.write("**Step 1: Formula**")
-        st.code("Speed = Distance / Time  OR  t = S / v")
-        st.write("**Step 2: Put Values**")
-        st.code("S = 300 m, v = 60 m/s")
-        st.code("t = 300 / 60")
-        st.write("**Step 3: Solve**")
-        st.code("t = 5 s")
-        st.success("Final Answer: Time = 5 s")
-
-    mcqs = [
-        ("Speed is a ___ quantity?", ["Vector", "Scalar", "Both", "None"], "Scalar", "From Book Page 34: Speed is a Scalar quantity."),
-        ("Velocity is defined as?", ["Distance / Time", "Displacement / Time", "Mass / Time", "Force / Time"], "Displacement / Time", "From Book: Velocity = Displacement / Time."),
-        ("In V-T Graph, Slope shows?", ["Speed", "Distance", "Acceleration", "Force"], "Acceleration", "In V-T Graph, Slope = Acceleration."),
-    ]
-    show_mcqs(mcqs)
+    st.success("🎉 Mubarak ho! Tumne Speed, Velocity aur Acceleration mukammal kar liya.")
