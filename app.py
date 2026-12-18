@@ -319,9 +319,14 @@ elif menu == "📚 Learning Resources":
     st.code("Projectile: R = v^2 sin2θ / g  |  Pendulum: T = 2pi sqrt(L/g)  |  Coulomb: F = k q1 q2 / r^2  |  Spring: F = -k x")
     st.write("**Tips:** Roz 1 Topic, 1 Simulation, 1 Numerical karo. Physics aasan ho jayegi.")
 elif menu == "👨‍🏫 About Teacher":
-    st.subheader("About Teacher - Sir Shahzad")
-    st.write("**Sir Shahzad** - Physics Teacher")
-    st.write("Physics ko aasan, visual aur mazedar banane ka mission hai. Har topic ko Slider, Graph aur Animation se samjhaya jata hai.")
+    st.markdown("""<div style="background:linear-gradient(135deg,#0A2540,#2563EB);border-radius:16px;padding:28px;color:white;"><h1 style="color:white;margin:0;">👨‍🏫 Sir Shahzad</h1><p style="color:#BFDBFE;font-size:16px;margin:6px 0 0 0;">Physics Teacher • Class 9 • 10 • 11 • 12</p><p style="color:white;font-size:15px;margin-top:14px;">Physics ko aasan, visual aur mazedar banane ka mission hai. Har topic ko Slider, Graph aur Animation se samjhaya jata hai, taake ratta na lagana pare, concept samajh aa jaye.</p></div>""", unsafe_allow_html=True)
+    st.write("")
+    c1, c2, c3 = st.columns(3)
+    with c1: st.markdown("""<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:14px;padding:16px;text-align:center;"><div style="font-size:28px;">🎯</div><h3 style="color:#1E40AF;">Concept First</h3><p style="font-size:14px;color:#475569;">Ratta Nahi, Samajh Ke Seekho</p></div>""", unsafe_allow_html=True)
+    with c2: st.markdown("""<div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:14px;padding:16px;text-align:center;"><div style="font-size:28px;">🧪</div><h3 style="color:#166534;">Learn By Doing</h3><p style="font-size:14px;color:#475569;">Khud Karke Dekho, Khud Seekho</p></div>""", unsafe_allow_html=True)
+    with c3: st.markdown("""<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:16px;text-align:center;"><div style="font-size:28px;">🏆</div><h3 style="color:#92400E;">Exam Ready</h3><p style="font-size:14px;color:#475569;">Numerical + Past Paper Tayyari</p></div>""", unsafe_allow_html=True)
+    st.write("")
+    st.write("**Mera Tareeka:** 1. Dekho - Simulation Dekho • 2. Karo - Slider Hilao • 3. Seekho - Numerical Khud Karo")
     st.write("**Tagline:** Physics Dekho Aur Seekho")
 
 st.markdown("---")
