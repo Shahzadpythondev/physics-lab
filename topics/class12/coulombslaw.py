@@ -1,156 +1,142 @@
 import streamlit as st
 import numpy as np
 import matplotlib.pyplot as plt
-import time
-from topics.common import show_header, show_mcqs
+import streamlit.components.v1 as components
+import math
 
 def show():
-    show_header("Coulomb's Law", "Class 12")
-    st.success("👉 Two charges attract or repel each other. Same charges repel, Opposite charges attract. This force is Coulomb's Force.")
+    # ---------- VIP HEADER - CHAPTER NAHI LIKHA ----------
+    st.markdown("""
+    <div style="background:linear-gradient(135deg,#0A2540,#2563EB); padding:22px; border-radius:16px;">
+        <div style="font-size:13px; color:#DCE6FF;">CLASS 12 • PHYSICS</div>
+        <div style="font-size:32px; font-weight:800; color:#FFFFFF; margin:4px 0;">⚡ Coulomb's Law</div>
+        <div style="display:inline-block; background:#FFFFFF; color:#0A2540; font-size:14px; font-weight:600; padding:7px 12px; border-radius:20px; margin-top:8px;">Same charge door bhagega, opposite charge paas ayega. Faasla barha to force kam.</div>
+    </div>
+    """, unsafe_allow_html=True)
 
-    # 1. CONCEPT
-    st.subheader("1. Concept in 10 Seconds")
+    # ---------- 1. CONCEPT ----------
+    st.subheader("1. Concept - Pehle Ye Samjho")
+    st.info("**Seedha Matlab:** 2 charges ke beech me ek **force** lagti hai. Agar dono **same (+ + ya - -)** hon to **dhakka (repel)** lagta hai. Agar **opposite (+ -)** hon to **kheench (attract)** lagti hai. Faasla zyada ho to force **kam**, faasla kam ho to force **zyada**.")
+
     c1, c2, c3 = st.columns(3)
     with c1:
-        st.error("**Same Charges**\n\n+ and +  OR  - and -\n\nREPEL each other\n\nPush away")
+        st.markdown("**➕➕ 1. Same Charges**\n\nDono + ya dono -\n\n**Repel - Door Bhagenge**")
     with c2:
-        st.success("**Opposite Charges**\n\n+ and -\n\nATTRACT each other\n\nPull towards")
+        st.markdown("**➕➖ 2. Opposite Charges**\n\nEk + ek -\n\n**Attract - Paas Ayenge**")
     with c3:
-        st.info("**Distance**\n\nDistance zyada hogi to Force KAM hogi\n\nDistance kam hogi to Force ZYADA hogi")
-    st.write("**Main Rule:** Charge zyada hoga to Force zyada hogi. Distance zyada hogi to Force kam hogi.")
-    st.code("F = k x (q1 x q2) / r^2")
-    st.code("k = 9 x 10^9 Nm2/C2")
-    st.markdown("---")
+        st.markdown("**📏 3. Formula**\n\nForce kitni lagegi?\n\n`F = k × q1 × q2 / r²`")
 
-    # 2. PLAYGROUND - SLIDER + GRAPH EK HI LINE ME
-    st.subheader("2. Playground - Move Slider, See Force Change")
-    col_left, col_right = st.columns([1, 1.3])
-    with col_left:
-        q1 = st.slider("Charge q1 (micro C)", 1, 20, 5)
-        q2 = st.slider("Charge q2 (micro C)", 1, 20, 5)
-        r = st.slider("Distance r (m)", 0.1, 2.0, 1.0, step=0.1)
-        charge_type = st.selectbox("Charge Type", ["Same Charges (+ +) - Repel", "Opposite Charges (+ -) - Attract"])
+    st.success("**Yaad Rakhne Wala Rule:**\n- **k = 9 × 10⁹** hamesha same rehta hai\n- **q1, q2** = Dono charges, **r** = Dono ke beech ka faasla\n- **r double** karo to Force **4 guna kam** ho jayegi\n- **Charge double** karo to Force **double** ho jayegi")
+
+    # ---------- 2 + 3. SLIDER AUR GRAPH SATH SATH ----------
+    st.subheader("2. Slider + Graph - Sath Sath Dekho")
+    st.caption("Bain taraf slider hilao, dain taraf graph sath hi badlega.")
+
+    left, right = st.columns([1, 1])
+    with left:
+        q1 = st.slider("Charge 1 (q1) - Pehla Charge (µC)", 1, 20, 5)
+        q2 = st.slider("Charge 2 (q2) - Dusra Charge (µC)", 1, 20, 5)
+        r = st.slider("Faasla (r) - Dono Ke Beech Kitni Doori? (m)", 0.5, 5.0, 1.0)
+        charge_type = st.radio("Charges Kese Hain?", ["Same (+ +) - Repel", "Opposite (+ -) - Attract"], key="coul_type")
         k = 9e9
-        q1_c = q1 * 1e-6
-        q2_c = q2 * 1e-6
-        F = k * q1_c * q2_c / (r**2)
-        st.metric("Force F", f"{F:.3f} N")
-        if "Same" in charge_type:
-            st.error("Force is REPULSIVE. Charges push each other away.")
+        # q in microCoulomb to Coulomb
+        F = k * (q1 * 1e-6) * (q2 * 1e-6) / (r**2) if r > 0 else 0
+        m1, m2 = st.columns(2)
+        m1.metric("Force (F)", f"{F:.3f} N")
+        m2.metric("Faasla (r)", f"{r} m")
+        m3, m4 = st.columns(2)
+        m3.metric("q1", f"{q1} µC")
+        m4.metric("q2", f"{q2} µC")
+        if charge_type == "Same (+ +) - Repel":
+            st.warning(f"Same charges hain - Dono door bhagenge! Force = {F:.3f} N")
         else:
-            st.success("Force is ATTRACTIVE. Charges pull each other.")
-        st.info("Try: Distance ko 1.0 se 0.5 karo. Force 4 guna ho jayegi!")
-    with col_right:
-        st.write("**Graph - Force vs Distance**")
-        r_vals = np.linspace(0.1, 2.0, 100)
-        F_vals = k * q1_c * q2_c / (r_vals**2)
-        fig, ax = plt.subplots(figsize=(5, 3.0))
-        ax.plot(r_vals, F_vals, color="#FF6B00", linewidth=3)
-        ax.scatter([r], [F], color="#0A2540", s=80, zorder=5)
-        ax.axvline(r, color="#0A2540", linestyle="--", alpha=0.5)
-        ax.set_xlabel("Distance r (m)")
-        ax.set_ylabel("Force F (N)")
-        ax.set_title("Force Decreases Fast When Distance Increases", color="#0A2540", weight="bold", fontsize=11)
+            st.success(f"Opposite charges hain - Dono paas ayenge! Force = {F:.3f} N")
+        if r > 3:
+            st.info("Faasla zyada hai, isliye Force kam hai.")
+        elif r < 1.2:
+            st.info("Faasla kam hai, isliye Force zyada hai.")
+
+    with right:
+        st.caption("Faasla barhao, line neeche jayegi = Force kam hogi")
+        r_vals = np.linspace(0.5, 5, 100)
+        F_vals = k * (q1 * 1e-6) * (q2 * 1e-6) / (r_vals**2)
+        fig, ax = plt.subplots(figsize=(4.5, 3.2))
+        ax.plot(r_vals, F_vals, color="#2563EB", linewidth=3)
+        ax.fill_between(r_vals, F_vals, color="#2563EB", alpha=0.08)
+        ax.plot([r], [F], marker="o", color="#DC2626", markersize=9)
+        ax.annotate(f"F = {F:.3f} N", xy=(r, F), xytext=(r+0.5, F+0.02), fontsize=10, color="#DC2626", weight="bold")
+        ax.set_xlabel("Faasla (r) - m")
+        ax.set_ylabel("Force (F) - N")
+        ax.set_title("Force vs Faasla", color="#0A2540", weight="bold", fontsize=12)
         ax.grid(True, alpha=0.3)
+        ax.set_xlim(0.5, 5)
+        ax.set_ylim(0, max(F_vals)*1.2 if max(F_vals) > 0 else 1)
         fig.tight_layout()
         st.pyplot(fig, use_container_width=True)
-    st.markdown("---")
 
-    # 3. ANIMATION - PLAY + RESET
-    st.subheader("3. Animation - Press PLAY")
-    st.write("Press PLAY to see Charges Attract or Repel.")
-    b1, b2 = st.columns([1, 1])
-    with b1:
-        play = st.button("▶ PLAY")
-    with b2:
-        reset = st.button("⟲ RESET")
-    anim_box = st.empty()
-
-    def draw_charges(dist, is_same):
-        fig_a, ax_a = plt.subplots(figsize=(6, 2.4))
-        ax_a.set_xlim(0, 10)
-        ax_a.set_ylim(0, 2)
-        ax_a.axis("off")
-        # Ground line
-        ax_a.plot([0, 10], [0.4, 0.4], color="#0A2540", linewidth=1)
-        # Charge 1 - Left
-        x1 = 5 - dist/2
-        x2 = 5 + dist/2
-        c1_color = "#FF6B00"
-        c2_color = "#FF6B00" if is_same else "#0A2540"
-        c1_label = "+"
-        c2_label = "+" if is_same else "-"
-        ax_a.add_patch(plt.Circle((x1, 1.0), 0.5, facecolor=c1_color, edgecolor="black", linewidth=2))
-        ax_a.text(x1, 1.0, c1_label, color="white", ha="center", va="center", weight="bold", fontsize=16)
-        ax_a.text(x1, 0.2, f"q1 = {q1} uC", color="#0A2540", ha="center", weight="bold", fontsize=9)
-        ax_a.add_patch(plt.Circle((x2, 1.0), 0.5, facecolor=c2_color, edgecolor="black", linewidth=2))
-        ax_a.text(x2, 1.0, c2_label, color="white", ha="center", va="center", weight="bold", fontsize=16)
-        ax_a.text(x2, 0.2, f"q2 = {q2} uC", color="#0A2540", ha="center", weight="bold", fontsize=9)
-        # Arrows
-        if is_same:
-            # Repel - Arrows outward
-            ax_a.annotate("", xy=(x1-1.0, 1.0), xytext=(x1-0.5, 1.0), arrowprops=dict(arrowstyle="->", color="red", lw=2))
-            ax_a.annotate("", xy=(x2+1.0, 1.0), xytext=(x2+0.5, 1.0), arrowprops=dict(arrowstyle="->", color="red", lw=2))
-            ax_a.text(5, 1.7, "REPEL - Pushing Away", color="red", ha="center", weight="bold", fontsize=11)
-        else:
-            # Attract - Arrows inward
-            ax_a.annotate("", xy=(x1+0.5, 1.0), xytext=(x1+1.0, 1.0), arrowprops=dict(arrowstyle="->", color="green", lw=2))
-            ax_a.annotate("", xy=(x2-0.5, 1.0), xytext=(x2-1.0, 1.0), arrowprops=dict(arrowstyle="->", color="green", lw=2))
-            ax_a.text(5, 1.7, "ATTRACT - Pulling Together", color="green", ha="center", weight="bold", fontsize=11)
-        # Distance label
-        ax_a.plot([x1, x2], [0.6, 0.6], color="#0A2540", linewidth=1)
-        ax_a.text(5, 0.65, f"r = {dist:.1f} m", color="#0A2540", ha="center", fontsize=8)
-        fig_a.tight_layout()
-        return fig_a
-
+    # ---------- 4. ANIMATION ----------
+    st.subheader("3. Animation - Charges Dekho")
+    st.caption("PLAY dabao. Same hon to door bhagenge, Opposite hon to paas ayenge.")
     is_same = "Same" in charge_type
-    # Base distance for animation - use slider r
-    base_dist = r * 2  # Scale for screen
+    anim_html = f"""
+    <div style="text-align:center; font-family:sans-serif;">
+      <div style="position:relative; width:100%; max-width:440px; height:180px; background:linear-gradient(#DBEAFE,#F3F4F6); border-radius:12px; margin:auto; overflow:hidden; border:1px solid #ddd;">
+        <div id="ch1" style="position:absolute; bottom:70px; left:80px; width:48px; height:48px; background:#DC2626; border-radius:50%; color:white; font-weight:bold; display:flex; align-items:center; justify-content:center; font-size:16px;">+{q1}</div>
+        <div id="ch2" style="position:absolute; bottom:70px; left:300px; width:48px; height:48px; background:#2563EB; border-radius:50%; color:white; font-weight:bold; display:flex; align-items:center; justify-content:center; font-size:16px;">{'+' if is_same else '-'}{q2}</div>
+        <div id="arrow" style="position:absolute; bottom:45px; left:140px; right:140px; text-align:center; font-size:22px; font-weight:bold; color:#0A2540;">{'⬅️ ➡️' if is_same else '➡️ ⬅️'}</div>
+        <div style="position:absolute; top:8px; left:0; right:0; font-weight:bold; font-size:12px;">Force = {F:.3f} N • Faasla = {r} m</div>
+        <div style="position:absolute; bottom:8px; left:0; right:0; font-size:12px; font-weight:bold; color:#64748B;">{'Same Charges = REPEL - Door Bhagenge' if is_same else 'Opposite Charges = ATTRACT - Paas Ayenge'}</div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:10px; max-width:440px; margin-left:auto; margin-right:auto;">
+        <button onclick="playC()" style="flex:1; background:#2563EB; color:white; font-weight:bold; border:none; padding:12px; border-radius:8px;">▶ PLAY</button>
+        <button onclick="resetC()" style="flex:1; background:#F3F4F6; color:black; font-weight:bold; border:2px solid #9CA3AF; padding:12px; border-radius:8px;">↻ RESET</button>
+      </div>
+      <p id="ctxt" style="font-weight:bold;">PLAY dabao...</p>
+    </div>
+    <script>
+      var isSame = {str(is_same).lower()};
+      var pos1=80; var pos2=300; var playingC=false; var timerC=null;
+      function playC(){{ if(playingC) return; playingC=true; timerC=setInterval(function(){{ if(isSame){{ pos1-=2; pos2+=2; if(pos1<10){{ pos1=80; pos2=300; }} }} else {{ pos1+=2; pos2-=2; if(pos2-pos1<60){{ pos1=80; pos2=300; }} }} document.getElementById("ch1").style.left = pos1+"px"; document.getElementById("ch2").style.left = pos2+"px"; document.getElementById("ctxt").innerText = isSame ? "Door bhag rahe hain... REPEL!" : "Paas aa rahe hain... ATTRACT!"; }},40); }}
+      function resetC(){{ playingC=false; clearInterval(timerC); pos1=80; pos2=300; document.getElementById("ch1").style.left="80px"; document.getElementById("ch2").style.left="300px"; document.getElementById("ctxt").innerText="PLAY dabao..."; }}
+    </script>
+    """
+    components.html(anim_html, height=300)
 
-    if reset:
-        fig_r = draw_charges(base_dist, is_same)
-        anim_box.pyplot(fig_r, use_container_width=True)
-        plt.close(fig_r)
-        st.info("Reset Done. Charges are back at starting distance.")
+    # ---------- 5. NUMERICAL ----------
+    st.subheader("4. Numerical - Board Wala Sawal")
+    st.markdown("**Q: Agar q1 = q2 = 5 µC hain aur r = 1 m hai, to Force kitni hogi? (k = 9 × 10⁹)**")
+    with st.expander("✨ Step-by-Step Hal Dekho"):
+        st.markdown("""
+        **Step 1 - Formula:** `F = k × q1 × q2 / r²`
+        **Step 2 - Values:** k = 9 × 10⁹, q1 = 5 × 10⁻⁶, q2 = 5 × 10⁻⁶, r = 1
+        **Step 3 - Hal:** `F = 9 × 10⁹ × 25 × 10⁻¹² / 1 = 225 × 10⁻³`
+        **Answer: F = 0.225 N**
+        """)
 
-    if play:
-        for i in range(30):
-            # Slow move - Repel to far, Attract to near
-            if is_same:
-                d_now = base_dist + i * 0.08  # Door jayenge
-            else:
-                d_now = max(1.0, base_dist - i * 0.08)  # Paas ayenge
-            fig_f = draw_charges(d_now, is_same)
-            anim_box.pyplot(fig_f, use_container_width=True)
-            plt.close(fig_f)
-            time.sleep(0.12)
-        if is_same:
-            st.success("Done! Same charges pushed each other away.")
+    # ---------- 6. MCQs ----------
+    st.subheader("5. Apna Test Do - MCQs")
+    st.caption("Jawab do, sahi / galat foran pata chalega.")
+
+    q1 = st.radio("Q1. Same charges (+ +) hon to kya hoga?", ["Attract - Paas Ayenge", "Repel - Door Bhagenge", "Kuch nahi hoga"], key="coul_q1")
+    if st.button("Q1 Check Karo", key="coul_b1"):
+        if q1 == "Repel - Door Bhagenge":
+            st.success("✅ Sahi! Same charges repel karte hain.")
         else:
-            st.success("Done! Opposite charges pulled each other together.")
-    else:
-        if not reset:
-            fig_first = draw_charges(base_dist, is_same)
-            anim_box.pyplot(fig_first, use_container_width=True)
-            plt.close(fig_first)
-    st.markdown("---")
+            st.error("❌ Galat. Same charges Repel karte hain.")
 
-    # 4. FORMULA + NUMERICAL
-    st.subheader("4. Formula")
-    st.code("F = k x (q1 x q2) / r^2")
-    st.code("k = 9 x 10^9 Nm2/C2")
-    st.write("**Trick:** Agar Distance 2 guna karo to Force 4 guna KAM ho jayegi. Agar Charge 2 guna karo to Force 2 guna ho jayegi.")
-    st.subheader("5. Numerical - Try Yourself")
-    st.write("**Question:** If q1 = 5 uC, q2 = 5 uC, r = 1 m, what is Force?")
-    if st.button("See Step by Step Answer"):
-        st.code("F = k x (q1 x q2) / r^2")
-        st.code("F = 9 x 10^9 x (5 x 10^-6 x 5 x 10^-6) / 1^2")
-        st.code("F = 9 x 10^9 x 25 x 10^-12")
-        st.code("F = 225 x 10^-3 = 0.225 N")
-        st.success("Final Answer: F = 0.225 N")
-    mcqs = [
-        ("Coulomb's Force depends on?", ["Only Charge", "Only Distance", "Charge and Distance", "Mass"], "Charge and Distance", "F depends on both Charges and Distance."),
-        ("Same charges do?", ["Attract", "Repel", "No Force", "Stick"], "Repel", "Same charges repel each other."),
-        ("If Distance is doubled, Force will be?", ["Same", "2 times", "4 times Less", "4 times More"], "4 times Less", "F is proportional to 1 / r^2. Double distance = 1/4 Force."),
-    ]
-    show_mcqs(mcqs)
+    q2 = st.radio("Q2. Faasla double karo to Force kya hogi?", ["Double", "4 guna kam", "Same rahegi"], key="coul_q2")
+    if st.button("Q2 Check Karo", key="coul_b2"):
+        if q2 == "4 guna kam":
+            st.success("✅ Bilkul sahi! r² ki wajah se Force 4 guna kam ho jati hai.")
+        else:
+            st.error("❌ Galat. Force 4 guna kam ho jati hai.")
+
+    q3 = st.radio("Q3. k ki value kitni hai?", ["9 × 10⁹", "6.6 × 10⁻³⁴", "9.8"], key="coul_q3")
+    if st.button("Q3 Check Karo", key="coul_b3"):
+        if q3 == "9 × 10⁹":
+            st.success("✅ Perfect! k = 9 × 10⁹ hota hai.")
+        else:
+            st.error("❌ Galat. k = 9 × 10⁹ hota hai.")
+
+    st.markdown("---")
+    st.success("🎉 Mubarak ho! Tumne Coulomb's Law mukammal kar liya.")
