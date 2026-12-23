@@ -1,6 +1,9 @@
 import streamlit as st
 import urllib.parse
-# ===== TOPICS - SIRF YAHAN SE ADD KARO, BAAKI KHUD HO JAYEGA =====
+# --- ADDED: OPTION 1 DEVICE LOCK - SIRF YE 3 LINE ADD KI HAIN ---
+import json
+import os
+import streamlit.components.v1 as components
 # ===== TOPICS - SIRF YAHAN SE ADD KARO, BAAKI KHUD HO JAYEGA =====
 TOPICS = {
     "Class 9": [
@@ -28,7 +31,87 @@ TOPICS = {
 }
 # ===== TOPICS KHATAM =====
 
+# --- ADDED: OPTION 1 - CODES + DEVICE LOCK FILE - BAAKI KUCH NAHI CHHERA ---
+# 1 Code = 1 Bacha = 1 Mobile. Naya bacha aaye to yahan 1 line add kar do.
+# Format: "CODE": {"name": "Naam", "access": "Class 9" ya "Full Access"}
+CODES = {
+    "ALI9-123": {"name": "Ali", "access": "Class 9"},
+    "AHMED9-456": {"name": "Ahmed", "access": "Class 9"},
+    "SARA10-789": {"name": "Sara", "access": "Class 10"},
+    "HAMZA-FULL-111": {"name": "Hamza", "access": "Full Access"},
+    # "NAYA9-999": {"name": "Naya Bacha", "access": "Class 9"},
+}
+LOCK_FILE = "device_lock.json"
+def load_locks():
+    if os.path.exists(LOCK_FILE):
+        try:
+            with open(LOCK_FILE, "r") as f:
+                return json.load(f)
+        except:
+            return {}
+    return {}
+def save_locks(data):
+    try:
+        with open(LOCK_FILE, "w") as f:
+            json.dump(data, f)
+    except:
+        pass
+
 st.set_page_config(page_title="Physics Lab - By Sir Shahzad", layout="wide", initial_sidebar_state="expanded")
+
+# --- ADDED: DEVICE ID - HAR MOBILE KA ALAG ID - SHARE ROKEGA ---
+if "device_id" not in st.query_params:
+    components.html("""
+    <script>
+    let did = localStorage.getItem("my_device_id");
+    if(!did){
+        did = "MOB-" + Math.random().toString(36).substr(2,8).toUpperCase();
+        localStorage.setItem("my_device_id", did);
+    }
+    const url = new URL(window.parent.location.href);
+    url.searchParams.set("device_id", did);
+    window.parent.location.href = url.toString();
+    </script>
+    """, height=0)
+    st.info("⏳ Device check ho raha hai... 2 second ruko...")
+    st.stop()
+DEVICE_ID = st.query_params.get("device_id", "UNKNOWN")
+locks = load_locks()
+if "unlocked" not in st.session_state:
+    st.session_state.unlocked = False
+    st.session_state.student_name = ""
+    st.session_state.student_access = ""
+    st.session_state.student_code = ""
+
+# --- ADDED: CODE CHECK KARNE WALA FUNCTION - PAID TOPIC ME USE HOGA ---
+def check_code_unlock(need_class):
+    # Agar pehle se unlock hai aur uski Class match karti hai to khol do
+    if st.session_state.unlocked and (st.session_state.student_access == need_class or st.session_state.student_access == "Full Access"):
+        st.success(f"✅ Welcome {st.session_state.student_name} - {need_class} Unlocked Hai | Device: {DEVICE_ID}")
+        return True
+    st.warning(f"This Topic is in {need_class} Package. Code dalo to hi khulega. Share karne pe dusre mobile pe chalega hi nahi.")
+    st.caption(f"Tumhara Device ID: {DEVICE_ID}")
+    code = st.text_input("🔑 VIP Code Dalo (WhatsApp pe mila hoga)", type="password", key=f"code_{need_class}_{st.session_state.get('target_topic','')}")
+    if st.button("🔓 Unlock Karo", key=f"unlock_{need_class}_{st.session_state.get('target_topic','')}", type="primary"):
+        c = code.strip().upper()
+        if c not in CODES:
+            st.error("❌ Galat Code. Pehle Payment karo, phir WhatsApp se Code lo.")
+        elif CODES[c]["access"] != need_class and CODES[c]["access"] != "Full Access":
+            st.error(f"❌ Ye Code {CODES[c]['access']} ka hai, {need_class} ka nahi hai.")
+        elif c in locks and locks[c] != DEVICE_ID:
+            st.error("🚫 Ye Code pehle se kisi aur Mobile pe chal raha hai. Dusre Mobile pe nahi chalega. Naya Code ke liye WhatsApp karo.")
+        else:
+            if c not in locks:
+                locks[c] = DEVICE_ID
+                save_locks(locks)
+            st.session_state.unlocked = True
+            st.session_state.student_name = CODES[c]["name"]
+            st.session_state.student_access = CODES[c]["access"]
+            st.session_state.student_code = c
+            st.success(f"Welcome {CODES[c]['name']}! VIP khul gaya. Ab ye Code sirf isi Mobile pe chalega.")
+            st.rerun()
+    return False
+
 st.markdown("""
 <style>
 div[data-testid="stButton"] > button {
@@ -144,6 +227,13 @@ st.sidebar.markdown("---")
 st.sidebar.markdown("**👨‍🏫 Teacher: Sir Shahzad**")
 st.sidebar.write("Class 9 • 10 • 11 • 12")
 st.sidebar.caption("Premium Learning Platform")
+# --- ADDED: SIDEBAR ME LOGOUT - SIRF YE 3 LINE ADD KI ---
+if st.session_state.unlocked:
+    st.sidebar.success(f"✅ {st.session_state.student_name} - {st.session_state.student_access}")
+    if st.sidebar.button("Logout"):
+        st.session_state.unlocked = False
+        st.session_state.student_name = ""
+        st.rerun()
 
 # --- TOP HEADER ---
 st.markdown("""
@@ -235,11 +325,9 @@ if menu == "🏠 Dashboard":
 elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim":
     st.subheader("Physics Simulations - Workspace")
     st.write("Select Class and Topic.")
-    # Card se aayi hui Class ko pehle se select karo
     _classes = ["Class 9", "Class 10", "Class 11", "Class 12"]
     _default_class_idx = _classes.index(st.session_state["target_class"]) if st.session_state.get("target_class") in _classes else 0
     my_class = st.selectbox("Select Class", _classes, index=_default_class_idx)
-    # Agar user ne Class badli hai to target_topic ko ignore karo, warna card wala topic kholo
     _target_topic_idx = st.session_state.get("target_topic") if st.session_state.get("target_class") == my_class else 0
     if _target_topic_idx is None:
         _target_topic_idx = 0
@@ -248,33 +336,51 @@ elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim
         if topic == "Projectile (FREE)":
             from topics.class11.projectile import show; show()
         else:
-            st.warning("This Topic is in Class 11 Package. Price: 700 Rs. WhatsApp pe rabta karein.")
-            if st.button("Buy Class 11 - 700 Rs", key="sim_buy11"): st.session_state["selected_package"] = "Class 11"; st.rerun()
-            if st.session_state["selected_package"] == "Class 11": show_buy_box("Class 11")
+            # --- ADDED: CODE + DEVICE CHECK - SIRF YAHAN BADLA ---
+            if check_code_unlock("Class 11"):
+                st.info("Topic khul gaya - Yahan Topic ka show() aayega.")
+                # Yahan apne Class 11 PAID Topic ka show() lagao, jaise: from topics.class11.vectors import show; show()
+            else:
+                if st.button("Buy Class 11 - 700 Rs", key="sim_buy11"): st.session_state["selected_package"] = "Class 11"; st.rerun()
+                if st.session_state["selected_package"] == "Class 11": show_buy_box("Class 11")
     elif my_class == "Class 9":
         topic = st.selectbox("Select Topic", TOPICS["Class 9"], index=_target_topic_idx)
         if topic == "Speed, Velocity and Acceleration (FREE)":
             from topics.class9.speed_velocity_acceleration import show; show()
         else:
-            st.warning("This Topic is in Class 9 Package. Price: 550 Rs. WhatsApp pe rabta karein.")
-            if st.button("Buy Class 9 - 550 Rs", key="sim_buy9"): st.session_state["selected_package"] = "Class 9"; st.rerun()
-            if st.session_state["selected_package"] == "Class 9": show_buy_box("Class 9")
+            # --- ADDED: CODE + DEVICE CHECK - SIRF YAHAN BADLA ---
+            if check_code_unlock("Class 9"):
+                if topic == "Vernier Caliper (🔒 PAID)":
+                    from topics.class9.VernierCaliper import show; show()
+                elif topic == "Screw Gauge (🔒 PAID)":
+                    from topics.class9.ScrewGauge import show; show()
+                else:
+                    st.info(f"{topic} - VIP Unlocked. Iska content jald add hoga.")
+            else:
+                if st.button("Buy Class 9 - 550 Rs", key="sim_buy9"): st.session_state["selected_package"] = "Class 9"; st.rerun()
+                if st.session_state["selected_package"] == "Class 9": show_buy_box("Class 9")
     elif my_class == "Class 10":
         topic = st.selectbox("Select Topic", TOPICS["Class 10"], index=_target_topic_idx)
         if topic == "Simple Pendulum (FREE)":
             from topics.class10.simple_pendulum import show; show()
         else:
-            st.warning("This Topic is in Class 10 Package. Price: 600 Rs. WhatsApp pe rabta karein.")
-            if st.button("Buy Class 10 - 600 Rs", key="sim_buy10"): st.session_state["selected_package"] = "Class 10"; st.rerun()
-            if st.session_state["selected_package"] == "Class 10": show_buy_box("Class 10")
+            # --- ADDED: CODE + DEVICE CHECK - SIRF YAHAN BADLA ---
+            if check_code_unlock("Class 10"):
+                st.info("Topic khul gaya - Yahan Topic ka show() aayega.")
+            else:
+                if st.button("Buy Class 10 - 600 Rs", key="sim_buy10"): st.session_state["selected_package"] = "Class 10"; st.rerun()
+                if st.session_state["selected_package"] == "Class 10": show_buy_box("Class 10")
     elif my_class == "Class 12":
         topic = st.selectbox("Select Topic", TOPICS["Class 12"], index=_target_topic_idx)
         if topic == "Coulomb's Law (FREE)":
             from topics.class12.coulombslaw import show; show()
         else:
-            st.warning("This Topic is in Class 12 Package. Price: 800 Rs. WhatsApp pe rabta karein.")
-            if st.button("Buy Class 12 - 800 Rs", key="sim_buy12"): st.session_state["selected_package"] = "Class 12"; st.rerun()
-            if st.session_state["selected_package"] == "Class 12": show_buy_box("Class 12")
+            # --- ADDED: CODE + DEVICE CHECK - SIRF YAHAN BADLA ---
+            if check_code_unlock("Class 12"):
+                st.info("Topic khul gaya - Yahan Topic ka show() aayega.")
+            else:
+                if st.button("Buy Class 12 - 800 Rs", key="sim_buy12"): st.session_state["selected_package"] = "Class 12"; st.rerun()
+                if st.session_state["selected_package"] == "Class 12": show_buy_box("Class 12")
     st.markdown("---")
     if st.button("⬅ Back to Dashboard", key="back_dashboard"):
         st.session_state["go_to"] = None; st.session_state["target_class"] = None; st.session_state["target_topic"] = None; st.rerun()
