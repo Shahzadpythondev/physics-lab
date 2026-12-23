@@ -32,7 +32,7 @@ TOPICS = {
 # ===== TOPICS KHATAM =====
 
 # --- ADMIN + STUDENT CODES - FILE ME SAVE HONGE, APP.PY NAHI CHHERNA PAREGA ---
-ADMIN_PASSWORD = "SIR123"  # Apna Admin Password yahan badal lo
+ADMIN_PASSWORD = "phys19111@"  # Apna Admin Password yahan badal lo
 CODE_FILE = "student_codes.json"
 LOCK_FILE = "device_lock.json"
 def load_codes():
