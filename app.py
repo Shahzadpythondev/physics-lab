@@ -31,15 +31,15 @@ TOPICS = {
 }
 # ===== TOPICS KHATAM =====
 
-# --- ADDED: OPTION 1 - CODES + DEVICE LOCK FILE - BAAKI KUCH NAHI CHHERA ---
-# 1 Code = 1 Bacha = 1 Mobile. Naya bacha aaye to yahan 1 line add kar do.
-# Format: "CODE": {"name": "Naam", "access": "Class 9" ya "Full Access"}
-CODES = {
-    "ALI9-123": {"name": "Ali", "access": "Class 9"},
-    "AHMED9-456": {"name": "Ahmed", "access": "Class 9"},
-    "SARA10-789": {"name": "Sara", "access": "Class 10"},
-    "HAMZA-FULL-111": {"name": "Hamza", "access": "Full Access"},
-    # "NAYA9-999": {"name": "Naya Bacha", "access": "Class 9"},
+# --- MASTER CODES - 1 CLASS = 1 CODE - KABHI ADD NAHI KARNA PAREGA ---
+# Jo bhi bacha Class 9 buy karega, usko CLASS9-VIP de do. Bas.
+# Agar Code leak ho jaye to sirf yahan Code badal do, jaise CLASS9-VIP ko CLASS9-NEW kar do.
+MASTER_CODES = {
+    "CLASS9-VIP": "Class 9",
+    "CLASS10-VIP": "Class 10",
+    "CLASS11-VIP": "Class 11",
+    "CLASS12-VIP": "Class 12",
+    "FULL-VIP": "Full Access",
 }
 LOCK_FILE = "device_lock.json"
 def load_locks():
@@ -83,32 +83,36 @@ if "unlocked" not in st.session_state:
     st.session_state.student_access = ""
     st.session_state.student_code = ""
 
-# --- ADDED: CODE CHECK KARNE WALA FUNCTION - PAID TOPIC ME USE HOGA ---
+# --- MASTER CODE CHECK - PAID TOPIC ME USE HOGA ---
 def check_code_unlock(need_class):
     # Agar pehle se unlock hai aur uski Class match karti hai to khol do
     if st.session_state.unlocked and (st.session_state.student_access == need_class or st.session_state.student_access == "Full Access"):
-        st.success(f"✅ Welcome {st.session_state.student_name} - {need_class} Unlocked Hai | Device: {DEVICE_ID}")
+        st.success(f"✅ VIP Unlocked Hai | Device: {DEVICE_ID}")
         return True
     st.warning(f"This Topic is in {need_class} Package. Code dalo to hi khulega. Share karne pe dusre mobile pe chalega hi nahi.")
     st.caption(f"Tumhara Device ID: {DEVICE_ID}")
     code = st.text_input("🔑 VIP Code Dalo (WhatsApp pe mila hoga)", type="password", key=f"code_{need_class}_{st.session_state.get('target_topic','')}")
     if st.button("🔓 Unlock Karo", key=f"unlock_{need_class}_{st.session_state.get('target_topic','')}", type="primary"):
         c = code.strip().upper()
-        if c not in CODES:
+        if c not in MASTER_CODES:
             st.error("❌ Galat Code. Pehle Payment karo, phir WhatsApp se Code lo.")
-        elif CODES[c]["access"] != need_class and CODES[c]["access"] != "Full Access":
-            st.error(f"❌ Ye Code {CODES[c]['access']} ka hai, {need_class} ka nahi hai.")
-        elif c in locks and locks[c] != DEVICE_ID:
-            st.error("🚫 Ye Code pehle se kisi aur Mobile pe chal raha hai. Dusre Mobile pe nahi chalega. Naya Code ke liye WhatsApp karo.")
+        elif MASTER_CODES[c] != need_class and MASTER_CODES[c] != "Full Access":
+            st.error(f"❌ Ye Code {MASTER_CODES[c]} ka hai, {need_class} ka nahi hai.")
         else:
+            # Device ko is Code se Lock kar do - List me add karo
             if c not in locks:
-                locks[c] = DEVICE_ID
+                locks[c] = []
+            # Purana wala string format ho to list bana do
+            if isinstance(locks[c], str):
+                locks[c] = [locks[c]]
+            if DEVICE_ID not in locks[c]:
+                locks[c].append(DEVICE_ID)
                 save_locks(locks)
             st.session_state.unlocked = True
-            st.session_state.student_name = CODES[c]["name"]
-            st.session_state.student_access = CODES[c]["access"]
+            st.session_state.student_name = "Student"
+            st.session_state.student_access = MASTER_CODES[c]
             st.session_state.student_code = c
-            st.success(f"Welcome {CODES[c]['name']}! VIP khul gaya. Ab ye Code sirf isi Mobile pe chalega.")
+            st.success(f"Welcome! {need_class} khul gaya. Ab ye Code isi Mobile pe Lock hai.")
             st.rerun()
     return False
 
@@ -339,7 +343,6 @@ elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim
             # --- ADDED: CODE + DEVICE CHECK - SIRF YAHAN BADLA ---
             if check_code_unlock("Class 11"):
                 st.info("Topic khul gaya - Yahan Topic ka show() aayega.")
-                # Yahan apne Class 11 PAID Topic ka show() lagao, jaise: from topics.class11.vectors import show; show()
             else:
                 if st.button("Buy Class 11 - 700 Rs", key="sim_buy11"): st.session_state["selected_package"] = "Class 11"; st.rerun()
                 if st.session_state["selected_package"] == "Class 11": show_buy_box("Class 11")
