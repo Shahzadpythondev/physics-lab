@@ -31,17 +31,24 @@ TOPICS = {
 }
 # ===== TOPICS KHATAM =====
 
-# --- MASTER CODES - 1 CLASS = 1 CODE - KABHI ADD NAHI KARNA PAREGA ---
-# Jo bhi bacha Class 9 buy karega, usko CLASS9-VIP de do. Bas.
-# Agar Code leak ho jaye to sirf yahan Code badal do, jaise CLASS9-VIP ko CLASS9-NEW kar do.
-MASTER_CODES = {
-    "CLASS9-VIP": "Class 9",
-    "CLASS10-VIP": "Class 10",
-    "CLASS11-VIP": "Class 11",
-    "CLASS12-VIP": "Class 12",
-    "FULL-VIP": "Full Access",
-}
+# --- ADMIN + STUDENT CODES - FILE ME SAVE HONGE, APP.PY NAHI CHHERNA PAREGA ---
+ADMIN_PASSWORD = "SIR123"  # Apna Admin Password yahan badal lo
+CODE_FILE = "student_codes.json"
 LOCK_FILE = "device_lock.json"
+def load_codes():
+    if os.path.exists(CODE_FILE):
+        try:
+            with open(CODE_FILE, "r") as f:
+                return json.load(f)
+        except:
+            return {}
+    return {}
+def save_codes(data):
+    try:
+        with open(CODE_FILE, "w") as f:
+            json.dump(data, f)
+    except:
+        pass
 def load_locks():
     if os.path.exists(LOCK_FILE):
         try:
@@ -69,36 +76,52 @@ if "unlocked" not in st.session_state:
     st.session_state.student_access = ""
     st.session_state.student_code = ""
 
-# --- MASTER CODE CHECK - PAID TOPIC ME USE HOGA ---
+# --- CODE CHECK - 1 CODE = 1 BACHA = 1 MOBILE ---
 def check_code_unlock(need_class):
     # Agar pehle se unlock hai aur uski Class match karti hai to khol do
     if st.session_state.unlocked and (st.session_state.student_access == need_class or st.session_state.student_access == "Full Access"):
-        st.success(f"✅ VIP Unlocked Hai | Device: {DEVICE_ID}")
+        st.success(f"✅ Welcome {st.session_state.student_name} - {need_class} Unlocked Hai | Device: {DEVICE_ID}")
         return True
     st.warning(f"This Topic is in {need_class} Package. Code dalo to hi khulega. Share karne pe dusre mobile pe chalega hi nahi.")
     st.caption(f"Tumhara Device ID: {DEVICE_ID}")
     code = st.text_input("🔑 VIP Code Dalo (WhatsApp pe mila hoga)", type="password", key=f"code_{need_class}_{st.session_state.get('target_topic','')}")
     if st.button("🔓 Unlock Karo", key=f"unlock_{need_class}_{st.session_state.get('target_topic','')}", type="primary"):
         c = code.strip().upper()
-        if c not in MASTER_CODES:
+        # Codes file dobara load karo taake Admin Panel se bana naya Code foran kaam kare
+        fresh_codes = load_codes()
+        fresh_locks = load_locks()
+        if c not in fresh_codes:
             st.error("❌ Galat Code. Pehle Payment karo, phir WhatsApp se Code lo.")
-        elif MASTER_CODES[c] != need_class and MASTER_CODES[c] != "Full Access":
-            st.error(f"❌ Ye Code {MASTER_CODES[c]} ka hai, {need_class} ka nahi hai.")
+        elif fresh_codes[c]["access"] != need_class and fresh_codes[c]["access"] != "Full Access":
+            st.error(f"❌ Ye Code {fresh_codes[c]['access']} ka hai, {need_class} ka nahi hai.")
+        elif c in fresh_locks and fresh_locks[c] != DEVICE_ID:
+            # Purani List wali lock ho to bhi check karo
+            locked_val = fresh_locks[c]
+            is_locked_other = False
+            if isinstance(locked_val, list):
+                if DEVICE_ID not in locked_val:
+                    is_locked_other = True
+            elif locked_val != DEVICE_ID:
+                is_locked_other = True
+            if is_locked_other:
+                st.error("🚫 Ye Code pehle se kisi aur Mobile pe chal raha hai. Dusre Mobile pe nahi chalega. Naya Code ke liye WhatsApp karo.")
+                return False
+            else:
+                st.session_state.unlocked = True
+                st.session_state.student_name = fresh_codes[c]["name"]
+                st.session_state.student_access = fresh_codes[c]["access"]
+                st.session_state.student_code = c
+                st.success(f"Welcome {fresh_codes[c]['name']}! VIP khul gaya. Ab ye Code sirf isi Mobile pe chalega.")
+                st.rerun()
         else:
-            # Device ko is Code se Lock kar do - List me add karo
-            if c not in locks:
-                locks[c] = []
-            # Purana wala string format ho to list bana do
-            if isinstance(locks[c], str):
-                locks[c] = [locks[c]]
-            if DEVICE_ID not in locks[c]:
-                locks[c].append(DEVICE_ID)
-                save_locks(locks)
+            if c not in fresh_locks:
+                fresh_locks[c] = DEVICE_ID
+                save_locks(fresh_locks)
             st.session_state.unlocked = True
-            st.session_state.student_name = "Student"
-            st.session_state.student_access = MASTER_CODES[c]
+            st.session_state.student_name = fresh_codes[c]["name"]
+            st.session_state.student_access = fresh_codes[c]["access"]
             st.session_state.student_code = c
-            st.success(f"Welcome! {need_class} khul gaya. Ab ye Code isi Mobile pe Lock hai.")
+            st.success(f"Welcome {fresh_codes[c]['name']}! VIP khul gaya. Ab ye Code sirf isi Mobile pe chalega.")
             st.rerun()
     return False
 
@@ -211,7 +234,8 @@ menu = st.sidebar.radio("Navigation", [
     "🔬 Interactive Experiments",
     "📊 Graphs & Visualizations",
     "📚 Learning Resources",
-    "👨‍🏫 About Teacher"
+    "👨‍🏫 About Teacher",
+    "🔐 Admin Panel"
 ], label_visibility="collapsed")
 st.sidebar.markdown("---")
 st.sidebar.markdown("**👨‍🏫 Teacher: Sir Shahzad**")
@@ -397,6 +421,60 @@ elif menu == "💰 Packages & Pricing":
     if st.session_state["selected_package"]:
         show_buy_box(st.session_state["selected_package"])
     st.write("**Payment:** Easypaisa - 03471885780 (Name: Shahzad Khalil) - WhatsApp pe Screenshot bhejo, Access mil jayega.")
+
+# --- ADMIN PANEL - SIRF SIR KE LIYE ---
+elif menu == "🔐 Admin Panel":
+    st.subheader("🔐 Admin Panel - Sirf Sir Shahzad Ke Liye")
+    pwd = st.text_input("Admin Password Dalo", type="password")
+    if pwd == ADMIN_PASSWORD:
+        st.success("Welcome Sir! Yahan se Naya Code banao.")
+        st.markdown("### ➕ Naya Student Code Banao")
+        a1, a2 = st.columns(2)
+        with a1:
+            new_name = st.text_input("Bache Ka Naam", placeholder="e.g. Ali")
+            new_phone = st.text_input("WhatsApp Number", placeholder="e.g. 03001234567")
+        with a2:
+            new_access = st.selectbox("Konsi Class Deni Hai?", ["Class 9", "Class 10", "Class 11", "Class 12", "Full Access"])
+        if st.button("✨ Code Banao", type="primary"):
+            if not new_name:
+                st.warning("Pehle Naam likho.")
+            else:
+                base = ''.join([c for c in new_name.upper() if c.isalpha()])[:3]
+                if len(base) < 3:
+                    base = (base + "XXX")[:3]
+                class_num = "FULL" if new_access == "Full Access" else new_access.split()[-1]
+                new_code = f"{base}{class_num}-{random.randint(1000,9999)}"
+                all_codes = load_codes()
+                while new_code in all_codes:
+                    new_code = f"{base}{class_num}-{random.randint(1000,9999)}"
+                all_codes[new_code] = {"name": new_name, "phone": new_phone, "access": new_access}
+                save_codes(all_codes)
+                st.success(f"✅ Code Ban Gaya! Bache ko ye bhejo: {new_code}")
+                st.code(new_code)
+                st.info(f"WhatsApp Message: Assalam-o-Alaikum {new_name}, Tumhara Code hai: {new_code}. App me Vernier kholo aur ye Code dalo.")
+        st.markdown("---")
+        st.markdown("### 📋 Saare Bane Hue Codes")
+        all_codes = load_codes()
+        if not all_codes:
+            st.info("Abhi koi Code nahi bana. Upar se pehla Code banao.")
+        else:
+            for code, info in all_codes.items():
+                locked = "🔒 Locked: " + str(locks.get(code, "Abhi kisi Mobile pe nahi chala")) if code in locks else "🟢 Abhi Lock nahi hua"
+                c1, c2, c3 = st.columns([2, 2, 1])
+                with c1:
+                    st.write(f"**{code}** - {info.get('name','')} - {info.get('access','')}")
+                with c2:
+                    st.caption(f"{info.get('phone','')} | {locked}")
+                with c3:
+                    if st.button("🗑️ Delete", key=f"del_{code}"):
+                        all_codes.pop(code, None)
+                        save_codes(all_codes)
+                        if code in locks:
+                            locks.pop(code, None)
+                            save_locks(locks)
+                        st.rerun()
+    elif pwd != "":
+        st.error("❌ Galat Password")
 
 # --- OTHER PAGES ---
 elif menu == "🧮 Numerical Problems":
