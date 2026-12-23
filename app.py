@@ -354,9 +354,9 @@ elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim
             # --- ADDED: CODE + DEVICE CHECK - SIRF YAHAN BADLA ---
             if check_code_unlock("Class 9"):
                 if topic == "Vernier Caliper (🔒 PAID)":
-                    from topics.class9.VernierCaliper import show; show()
+                    from topics.class9.vernier_caliper import show; show()
                 elif topic == "Screw Gauge (🔒 PAID)":
-                    from topics.class9.ScrewGauge import show; show()
+                    from topics.class9.screw_gauge import show; show()
                 else:
                     st.info(f"{topic} - VIP Unlocked. Iska content jald add hoga.")
             else:
