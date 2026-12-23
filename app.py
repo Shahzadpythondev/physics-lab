@@ -5,6 +5,7 @@ import urllib.parse
 TOPICS = {
     "Class 9": [
         "Speed, Velocity and Acceleration (FREE)",
+        "Vernier Caliper (🔒 PAID)",
         "Forces (🔒 PAID)",
         "Friction (🔒 PAID)",
     ],
