@@ -6,6 +6,7 @@ TOPICS = {
     "Class 9": [
         "Speed, Velocity and Acceleration (FREE)",
         "Vernier Caliper (🔒 PAID)",
+        "Screw Gauge (🔒 PAID)",
         "Forces (🔒 PAID)",
         "Friction (🔒 PAID)",
     ],
