@@ -367,6 +367,10 @@ elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim
                     from topics.class9.vernier_caliper import show; show()
                 elif topic == "Screw Gauge (🔒 PAID)":
                     from topics.class9.screw_gauge import show; show()
+                elif topic == "Forces (🔒 PAID)":
+                    from topics.class9.Forces import show; show()
+                elif topic == "Friction (🔒 PAID)":
+                    from topics.class9.Friction import show; show()
                 else:
                     st.info(f"{topic} - VIP Unlocked. Iska content jald add hoga.")
             else:
