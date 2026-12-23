@@ -60,22 +60,8 @@ def save_locks(data):
 st.set_page_config(page_title="Physics Lab - By Sir Shahzad", layout="wide", initial_sidebar_state="expanded")
 
 # --- ADDED: DEVICE ID - HAR MOBILE KA ALAG ID - SHARE ROKEGA ---
-if "device_id" not in st.query_params:
-    components.html("""
-    <script>
-    let did = localStorage.getItem("my_device_id");
-    if(!did){
-        did = "MOB-" + Math.random().toString(36).substr(2,8).toUpperCase();
-        localStorage.setItem("my_device_id", did);
-    }
-    const url = new URL(window.parent.location.href);
-    url.searchParams.set("device_id", did);
-    window.parent.location.href = url.toString();
-    </script>
-    """, height=0)
-    st.info("⏳ Device check ho raha hai... 2 second ruko...")
-    st.stop()
-DEVICE_ID = st.query_params.get("device_id", "UNKNOWN")
+import random, string
+DEVICE_ID = st.query_params.get("device_id", "MOB-" + ''.join(random.choices(string.ascii_uppercase + string.digits, k=8)))
 locks = load_locks()
 if "unlocked" not in st.session_state:
     st.session_state.unlocked = False
