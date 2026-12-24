@@ -400,7 +400,10 @@ elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim
         else:
             # --- ADDED: CODE + DEVICE CHECK - SIRF YAHAN BADLA ---
             if check_code_unlock("Class 12"):
-                st.info("Topic khul gaya - Yahan Topic ka show() aayega.")
+                if topic == "Electric Field (🔒 PAID)":
+                    from topics.class12.electric_field import show; show()
+                else:
+                    st.info("Topic khul gaya - Yahan Topic ka show() aayega.")
             else:
                 if st.button("Buy Class 12 - 800 Rs", key="sim_buy12"): st.session_state["selected_package"] = "Class 12"; st.rerun()
                 if st.session_state["selected_package"] == "Class 12": show_buy_box("Class 12")
