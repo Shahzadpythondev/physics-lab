@@ -27,6 +27,7 @@ TOPICS = {
         "Coulomb's Law (FREE)",
         "Electric Field (🔒 PAID)",
         "Current & Circuits (🔒 PAID)",
+        "Kirchoff's Law (🔒 PAID)",
     ],
 }
 # ===== TOPICS KHATAM =====
@@ -403,7 +404,9 @@ elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim
                 if topic == "Electric Field (🔒 PAID)":
                     from topics.class12.electric_field import show; show()
                 elif topic == "Current & Circuits (🔒 PAID)":
-                    from topics.class12.current_circuits import show; show()    
+                    from topics.class12.current_circuits import show; show()
+                elif topic == "Kirchhoff's Law (🔒 PAID)":
+                    from topics.class12.kirchhoffs_law import show; show()        
                 else:
                     st.info("Topic khul gaya - Yahan Topic ka show() aayega.")
             else:
