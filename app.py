@@ -261,6 +261,12 @@ st.markdown("""
     </div>
 </div>
 """, unsafe_allow_html=True)
+st.markdown("""
+<div style="background:#FEF3C7; border:1px solid #F59E0B; color:#92400E; padding:10px 14px; border-radius:10px; text-align:center; font-weight:700; font-size:14px; margin-bottom:10px;">
+⚠️ Please Turn OFF Your Mobile Dark Mode<br>
+<span style="font-weight:500; font-size:13px;">Dark Mode ON ho to website sahi nazar nahi aati. Light Mode me kholo.</span>
+</div>
+""", unsafe_allow_html=True)
 search = st.text_input("Search Topic", placeholder="🔍 Search... e.g. Pendulum", label_visibility="collapsed")
 
 if "selected_package" not in st.session_state:

@@ -16,7 +16,7 @@ def show():
 
     # ---------- 1. CONCEPT ----------
     st.subheader("1. Concept - Pehle Ye Samjho")
-    st.info("**Seedha Matlab:** **Scalar** sirf **kitna** batata hai - jaise 5 kg, 20 sec. **Vector** **kitna + kidhar** dono batata hai - jaise 5 N dain taraf, 20 m/s upar. Vector ke paas **Magnitude (taqat)** aur **Direction (disha)** dono hoti hain.")
+    st.info("**Seedha Matlab:** **Scalar** sirf **kitna** batata hai - jaise 5 kg, 20 sec. **Vector** **kitna + kidhar** dono batata hai - jaise 5 N dain taraf, 20 m/s upar. Vector ke paas **Magnitude (taqat)** aur **Direction** dono hoti hain.")
 
     c1, c2, c3 = st.columns(3)
     with c1:
