@@ -81,9 +81,9 @@ def show():
     anim_html = f"""
     <div style="text-align:center; font-family:sans-serif;">
       <div style="position:relative; width:100%; max-width:440px; height:180px; background:linear-gradient(#DBEAFE,#F3F4F6); border-radius:12px; margin:auto; overflow:hidden; border:1px solid #ddd;">
-        <div id="ch1" style="position:absolute; bottom:70px; left:80px; width:48px; height:48px; background:#DC2626; border-radius:50%; color:white; font-weight:bold; display:flex; align-items:center; justify-content:center; font-size:16px;">+{q1}</div>
-        <div id="ch2" style="position:absolute; bottom:70px; left:300px; width:48px; height:48px; background:#2563EB; border-radius:50%; color:white; font-weight:bold; display:flex; align-items:center; justify-content:center; font-size:16px;">{'+' if is_same else '-'}{q2}</div>
-        <div id="arrow" style="position:absolute; bottom:45px; left:140px; right:140px; text-align:center; font-size:22px; font-weight:bold; color:#0A2540;">{'⬅️ ➡️' if is_same else '➡️ ⬅️'}</div>
+        <div id="ch1" style="position:absolute; bottom:70px; left:20%; transform:translateX(-50%); width:48px; height:48px; background:#DC2626; border-radius:50%; color:white; font-weight:bold; display:flex; align-items:center; justify-content:center; font-size:16px;">+{q1}</div>
+        <div id="ch2" style="position:absolute; bottom:70px; left:80%; transform:translateX(-50%); width:48px; height:48px; background:#2563EB; border-radius:50%; color:white; font-weight:bold; display:flex; align-items:center; justify-content:center; font-size:16px;">{'+' if is_same else '-'}{q2}</div>
+        <div id="arrow" style="position:absolute; bottom:45px; left:30%; right:30%; text-align:center; font-size:22px; font-weight:bold; color:#0A2540;">{'⬅️ ➡️' if is_same else '➡️ ⬅️'}</div>
         <div style="position:absolute; top:8px; left:0; right:0; font-weight:bold; font-size:12px;">Force = {F:.3f} N • Faasla = {r} m</div>
         <div style="position:absolute; bottom:8px; left:0; right:0; font-size:12px; font-weight:bold; color:#64748B;">{'Same Charges = REPEL - Door Bhagenge' if is_same else 'Opposite Charges = ATTRACT - Paas Ayenge'}</div>
       </div>
@@ -95,13 +95,12 @@ def show():
     </div>
     <script>
       var isSame = {str(is_same).lower()};
-      var pos1=80; var pos2=300; var playingC=false; var timerC=null;
-      function playC(){{ if(playingC) return; playingC=true; timerC=setInterval(function(){{ if(isSame){{ pos1-=2; pos2+=2; if(pos1<10){{ pos1=80; pos2=300; }} }} else {{ pos1+=2; pos2-=2; if(pos2-pos1<60){{ pos1=80; pos2=300; }} }} document.getElementById("ch1").style.left = pos1+"px"; document.getElementById("ch2").style.left = pos2+"px"; document.getElementById("ctxt").innerText = isSame ? "Door bhag rahe hain... REPEL!" : "Paas aa rahe hain... ATTRACT!"; }},40); }}
-      function resetC(){{ playingC=false; clearInterval(timerC); pos1=80; pos2=300; document.getElementById("ch1").style.left="80px"; document.getElementById("ch2").style.left="300px"; document.getElementById("ctxt").innerText="PLAY dabao..."; }}
+      var pos1=20; var pos2=80; var playingC=false; var timerC=null;
+      function playC(){{ if(playingC) return; playingC=true; timerC=setInterval(function(){{ if(isSame){{ pos1-=0.5; pos2+=0.5; if(pos1<8){{ pos1=20; pos2=80; }} }} else {{ pos1+=0.5; pos2-=0.5; if(pos2-pos1<15){{ pos1=20; pos2=80; }} }} document.getElementById("ch1").style.left = pos1+"%"; document.getElementById("ch2").style.left = pos2+"%"; document.getElementById("ctxt").innerText = isSame ? "Door bhag rahe hain... REPEL!" : "Paas aa rahe hain... ATTRACT!"; }},40); }}
+      function resetC(){{ playingC=false; clearInterval(timerC); pos1=20; pos2=80; document.getElementById("ch1").style.left="20%"; document.getElementById("ch2").style.left="80%"; document.getElementById("ctxt").innerText="PLAY dabao..."; }}
     </script>
     """
     components.html(anim_html, height=300)
-
     # ---------- 5. NUMERICAL ----------
     st.subheader("4. Numerical - Board Wala Sawal")
     st.markdown("**Q: Agar q1 = q2 = 5 µC hain aur r = 1 m hai, to Force kitni hogi? (k = 9 × 10⁹)**")
