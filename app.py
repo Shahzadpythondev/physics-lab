@@ -402,6 +402,8 @@ elif menu == "🧪 Physics Simulations" or st.session_state.get("go_to") == "sim
             if check_code_unlock("Class 12"):
                 if topic == "Electric Field (🔒 PAID)":
                     from topics.class12.electric_field import show; show()
+                elif topic == "Current & Circuits (🔒 PAID)":
+                    from topics.class12.current_circuits import show; show()    
                 else:
                     st.info("Topic khul gaya - Yahan Topic ka show() aayega.")
             else:
